@@ -4,8 +4,8 @@ import { pipeline, kstDay, publicStar, send, parseHash, fail } from './_lib.js';
 // 저장소 사용량을 줄이려고 ① 날짜마다 최근 별 목록(r:날짜)만 읽고 ② 결과를 잠깐 기억해 두고 ③ CDN이 1분 동안 대신 응답해요.
 const KEEP = [600, 400, 400, 400];   // 날짜별로 보내는 최근 별 수 (오늘, 어제, 그저께, 그끄저께)
 let memo = null;                      // { at, body }
-// 유리병에 따로 보여줄 '역대 가장 많은 별이 뜬 밤' (최근 4일과 별개로 최근 별 400개를 보냄)
-const FEATURED = { day: '2026-11-25', keep: 400 };
+// 유리병에 따로 보여줄 '역대 가장 많은 별이 뜬 밤' (최근 4일과 별개로 최근 별 150개를 보냄)
+const FEATURED = { day: '2026-11-25', keep: 150 };
 
 async function recentIds(day, keep) {
   const [ids, done] = await pipeline([['LRANGE', 'r:' + day, '0', String(keep - 1)], ['EXISTS', 'rb:' + day]]);
