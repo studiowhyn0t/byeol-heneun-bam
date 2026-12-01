@@ -494,6 +494,10 @@ const UIT=s=>{const L=LMODE==='all'?'en':ALT_UI;if(L==='ko')return s;const a=UI[
 const dayWord=o=>UIT(['오늘','어제','그저께','그끄저께'][o]||'');
 const dayPrefix=o=>o===0?UIT('오늘의 주제: '):dayWord(o)+UIT('의 주제: ');
 const dayTitle=o=>dayWord(o)+UIT('의 별 헤는 밤');
+// 역대 가장 많은 별이 뜬 밤 (서버 state.featured)
+let FEATURED=null;
+const featDate=k=>{const[,m,d]=k.split('-');return KO_VIEW()?`${+m}월 ${+d}일`:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+(+d);};
+const skyTitle=k=>FEATURED&&k===FEATURED.day?featDate(k)+(KO_VIEW()?'의 별 헤는 밤':' · Counting Stars'):dayTitle(dayOffset(k));
 /* 쪽지·주제·시 문구 번역 (서버에서 한 번만 번역해 저장) */
 const trCache=new Map(),trWant=new Set();let trTimer=0;
 const LANG_RE={KO:/[가-힣]/,JA:/[぀-ヿ]/,ZH:/[一-鿿]/,TH:/[฀-๿]/,RU:/[Ѐ-ӿ]/,UK:/[Ѐ-ӿ]/};
@@ -591,7 +595,7 @@ async function loadState(){try{const j=await api('/api/state');const seen=new Se
     for(const it of MYH){const k=it.day+':'+it.id;if(gone.has(k))continue;seen.add(k);if(!stars.has(k)){const st=normStar(it);st.owner='me';st.myHidden=true;stars.set(k,st);}}
     for(const k of[...stars.keys()])if(!seen.has(k)&&!stars.get(k).local)stars.delete(k);
     config={lines:Array.isArray(j.config&&j.config.lines)?j.config.lines:[],themes:(j.config&&j.config.themes)||{},pos:(j.config&&j.config.pos)||{}};
-    TODAY_COUNT=Number(j.count)||0;DONATE=(j.donate&&typeof j.donate.kakao==='string')?j.donate.kakao:'';DONATE_INT=(j.donate&&typeof j.donate.kofi==='string')?j.donate.kofi:'';updDonate();onConfig();updJar();if(base==='jar'&&!jarClosing)buildJar(false);prefetchTr();}catch(e){if(!loadState.warned){loadState.warned=1;toast('하늘을 불러오지 못했어요');}}}
+    TODAY_COUNT=Number(j.count)||0;FEATURED=(j.featured&&/^\d{4}-\d{2}-\d{2}$/.test(j.featured.day))?{day:j.featured.day,count:Number(j.featured.count)||0}:null;DONATE=(j.donate&&typeof j.donate.kakao==='string')?j.donate.kakao:'';DONATE_INT=(j.donate&&typeof j.donate.kofi==='string')?j.donate.kofi:'';updDonate();onConfig();updJar();if(base==='jar'&&!jarClosing)buildJar(false);prefetchTr();}catch(e){if(!loadState.warned){loadState.warned=1;toast('하늘을 불러오지 못했어요');}}}
 const wq={};function queue(key,fn){wq[key]=(wq[key]||Promise.resolve()).then(fn,fn);return wq[key];}
 async function saveStar(item,pin){try{const j=await api('/api/stars',{text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
     MINE.add(j.id);saveMine();if(j.hidden){MYH.push({...item,id:j.id,day:j.day,t:j.t});saveMYH();}
@@ -676,7 +680,7 @@ function landTick(adv){const p=$('landing').querySelector('p');const L=landLines
   if(!adv){p.textContent=L[landIdx];return;}p.classList.add('swap');setTimeout(()=>{p.textContent=L[landIdx];p.classList.remove('swap');},450);}
 setInterval(()=>{if(base==='landing'&&!document.hidden)landTick(true);},4800);
 function applyUI(){document.title=UIT('별 헤는 밤');$('madeBy').textContent=UIT('만든 이');setTimeout(updDonate,0);const L=$('landing');L.querySelector('h1').textContent=UIT('별 헤는 밤');landTick(false);
-  $('hTitle').textContent=base==='day'?dayTitle(dayOffset(viewDay)):UIT('별 헤는 밤');$('sndBtn').textContent=UIT(soundOn?'소리 끄기':'소리 켜기');$('backBtn').textContent=UIT('돌아가기');
+  $('hTitle').textContent=base==='day'?skyTitle(viewDay):UIT('별 헤는 밤');$('sndBtn').textContent=UIT(soundOn?'소리 끄기':'소리 켜기');$('backBtn').textContent=UIT('돌아가기');
   inp.placeholder=UIT('여기에 적으세요.');$('foldLbl').textContent=UIT('접기');$('pinRow').firstChild.textContent=UIT('삭제 비밀번호:')+' ';$('rPinRow').firstChild.textContent=UIT('삭제 비밀번호:')+' ';
   $('rPinGo').textContent=UIT('확인');$('hint').textContent=UIT('종이를 눌러 한 번씩 감아 접어요');$('reopenBtn').textContent=UIT('다시 펼치기');$('sendBtn').textContent=UIT('보내기');
   $('rDel').textContent=UIT($('rDel').dataset.c?'정말 지우기':'지우기');$('jarBtn').setAttribute('aria-label',UIT('지난 별 보기'));
@@ -817,7 +821,7 @@ let spread=null;
 function setBase(b,day,opt){if(reading)finishRead();const prev=base,prevDay=viewDay;base=b;if(b!=='gift'){if(gift&&/[?&]s=/.test(location.search)){try{history.replaceState(null,'',location.pathname);}catch{}}gift=null;['giftHint','giftTheme','giftCta'].forEach(id=>show(id,false));}spread=opt&&opt.spread||null;viewDay=day||null;
   show('landing',b==='landing');show('hTitle',b!=='landing');show('madeBy',b==='landing');updDonate();updJar();$('jarBtn').classList.toggle('tilt',b==='jar');
   show('backBtn',b==='day');$('fan').classList.toggle('away',b==='jar'||b==='day'||b==='gift');show('jarView',b==='jar');
-  $('hTitle').textContent=b==='day'?dayTitle(dayOffset(day)):UIT('별 헤는 밤');prefetchTr();if(b==='jar')buildJar(prev==='day'?{gather:prevDay}:true);}
+  $('hTitle').textContent=b==='day'?skyTitle(day):UIT('별 헤는 밤');prefetchTr();if(b==='jar')buildJar(prev==='day'?{gather:prevDay}:true);}
 function hasPast(){for(const st of stars.values())for(let i=1;i<4;i++)if(st.day===dayKey(-i))return true;return false;}
 function updJar(){show('jarBtn',(base==='today'&&hasPast())||base==='jar');}
 const dayOffset=k=>{for(let i=0;i<4;i++)if(dayKey(-i)===k)return i;return 0;};
@@ -838,13 +842,16 @@ $('hTitle').onclick=()=>{if(mode==='compose'&&!inp.value.trim())cancelCompose();
 /* ---- 항아리: 지난 4일 (쏟아지는 별) ---- */
 let jarCols=[],jarT0=0;
 function buildJar(animate){const jv=$('jarView');jv.innerHTML='';jarCols=[];const sp=starPx()*0.62;const port=VW/VH<0.8;
-  const present=[1,2,3].filter(i=>[...stars.values()].some(s=>s.day===dayKey(-i)));const n_=present.length;
+  const present=[1,2,3].filter(i=>[...stars.values()].some(s=>s.day===dayKey(-i))).map(i=>({i,k:dayKey(-i),w:dayWord(i)}));
+  if(FEATURED&&!present.some(e=>e.k===FEATURED.day)&&[...stars.values()].some(s=>s.day===FEATURED.day))
+    present.push({i:4,k:FEATURED.day,w:KO_VIEW()?'가장 많은 별이 모인 날':'The starriest night'});
+  const n_=present.length;
   const cols=port?(n_<=2?[[0.5,0.17],[0.5,0.55]]:[[0.27,0.17],[0.73,0.17],[0.27,0.55],[0.73,0.55]]):present.map((_,q)=>[(q+0.5)/n_*0.92+0.04,0.22]);
   const jr=$('jarBtn').getBoundingClientRect();const jx=jr.left+jr.width/2,jy=jr.top+jr.height*0.4;let order=0;
-  present.forEach((i,q)=>{const k=dayKey(-i);const list=skyStars(k).sort((a,b)=>a.t-b.t);
+  present.forEach((e,q)=>{const i=e.i,k=e.k;const list=skyStars(k).sort((a,b)=>a.t-b.t);
     const[cx,cy]=cols[q];const x=cx*VW,y=cy*VH;const b=document.createElement('button');b.className='day';
     const h=port?VH*0.32:VH*0.5;b.style.left=(x-85)+'px';b.style.top=(y-10)+'px';b.style.width='170px';b.style.height=h+'px';
-    const l1=document.createElement('span');l1.textContent=dayWord(i);const l2=document.createElement('small');l2.textContent=themeShow(k);b.append(l1,l2);
+    const l1=document.createElement('span');l1.textContent=e.w;const l2=document.createElement('small');l2.textContent=themeShow(k);b.append(l1,l2);
     b.onclick=()=>{const from=new Map();const tt=(performance.now()-jarT0)/1000;for(const p of jarCols[q])from.set(p.st.key,{px:p.px,py:p.py,size:sp,rot:p.rot,tx:p.tx,ty:p.ty});
       const order=new Map([...from.keys()].map((kk,ii)=>[kk,ii]));setBase('day',k,{spread:{from,order,t0:performance.now(),n:from.size}});};jv.appendChild(b);
     const n=Math.min(list.length,400);const stp=0.028*Math.min(1,60/Math.max(1,n));let seed=i*131+7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;

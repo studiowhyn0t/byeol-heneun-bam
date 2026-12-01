@@ -4,6 +4,8 @@ import { pipeline, kstDay, publicStar, send, parseHash, fail } from './_lib.js';
 // 저장소 사용량을 줄이려고 ① 날짜마다 최근 별 목록(r:날짜)만 읽고 ② 결과를 잠깐 기억해 두고 ③ CDN이 1분 동안 대신 응답해요.
 const KEEP = [600, 400, 400, 400];   // 날짜별로 보내는 최근 별 수 (오늘, 어제, 그저께, 그끄저께)
 let memo = null;                      // { at, body }
+// 유리병에 따로 보여줄 '역대 가장 많은 별이 뜬 밤' (최근 4일과 별개로 최근 별 400개를 보냄)
+const FEATURED = { day: '2026-11-25', keep: 400 };
 
 async function recentIds(day, keep) {
   const [ids, done] = await pipeline([['LRANGE', 'r:' + day, '0', String(keep - 1)], ['EXISTS', 'rb:' + day]]);
@@ -26,6 +28,16 @@ async function build() {
   cmds.push(['GET', 'config'], ['HLEN', 'd:' + days[0]]);
   const results = await pipeline(cmds);
   const stars = [];
+  let featured = null;
+  if (FEATURED.day && !days.includes(FEATURED.day)) {
+    try {
+      const fIds = await recentIds(FEATURED.day, FEATURED.keep);
+      const [rows, cnt] = await pipeline([fIds.length ? ['HMGET', 'd:' + FEATURED.day, ...fIds] : ['GET', 'none:x'], ['HLEN', 'd:' + FEATURED.day]]);
+      if (fIds.length) for (const raw of rows || []) { if (!raw) continue; let s; try { s = JSON.parse(raw); } catch { continue; }
+        if (!s.hidden) stars.push(publicStar({ ...s, day: FEATURED.day })); }
+      if (Number(cnt)) featured = { day: FEATURED.day, count: Number(cnt) };
+    } catch {}
+  }
   days.forEach((d, i) => {
     if (!idLists[i].length) return;
     for (const raw of results[i] || []) { if (!raw) continue; let s; try { s = JSON.parse(raw); } catch { continue; }
@@ -39,7 +51,7 @@ async function build() {
   // 해외용 Ko-fi 링크 (환경변수 DONATE_KOFI_URL, ko-fi.com 주소만 허용)
   const kf = String(process.env.DONATE_KOFI_URL || '').trim();
   if (/^https:\/\/ko-fi\.com\/[A-Za-z0-9_]+\/?$/.test(kf)) donate.kofi = kf;
-  return { today: days[0], stars, config, donate, count: Number(results[days.length + 1]) || 0 };
+  return { today: days[0], stars, config, donate, featured, count: Number(results[days.length + 1]) || 0 };
 }
 
 export default async function handler(req, res) {
