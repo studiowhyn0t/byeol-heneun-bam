@@ -39,6 +39,9 @@ export const kstDay = (offsetDays = 0) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
     .format(new Date(Date.now() + offsetDays * 86400000));
 
+// 한국 시각 자정부터 몇 분 지났는지
+export const kstMinutes = () => Math.floor(((Date.now() + 9 * 3600000) % 86400000) / 60000);
+
 export const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 const SALT = process.env.PIN_SALT || 'byeol-heneun-bam';

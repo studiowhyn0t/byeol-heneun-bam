@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { redis, pipeline, kstDay, pinHash, clientIp, allow, send, fail, moderate } from './_lib.js';
+import { redis, pipeline, kstDay, kstMinutes, pinHash, clientIp, allow, send, fail, moderate } from './_lib.js';
 
 const num = (v, a, b, d = 0) => { v = Number(v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
 
@@ -19,7 +19,11 @@ export default async function handler(req, res) {
     if (!(await allow('postday:' + ip, 60, 86400))) return send(res, 429, { error: 'slow_down' });
 
     const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-    const day = kstDay();
+    // 자정 직전에 쓰기 시작한 쪽지는 자정 뒤 15분까지 전날 하늘에 붙임 (그 밖에는 언제나 오늘)
+    const day = (String(b.day || '') === kstDay(-1) && kstMinutes() < 15) ? kstDay(-1) : kstDay();
+    // 보낸 순간의 주제를 쪽지와 함께 저장 (나중에 주제를 바꿔도 어떤 주제에 쓴 답인지 남도록)
+    let th = '';
+    try { th = (JSON.parse((await redis('GET', 'config')) || '{}').themes || {})[day] || ''; } catch {}
     const t = Date.now();
     const star = {
       id, text, color: b.color, t,
@@ -27,6 +31,7 @@ export default async function handler(req, res) {
       rot: num(b.rot, -7, 7), tx: num(b.tx, -1, 1), ty: num(b.ty, -1, 1),
       pin: pinHash(id, pin),
     };
+    if (th) star.th = th;
     const flag = moderate(text);
     if (flag) { star.hidden = true; star.flag = flag; }
     // r:날짜 = 최근 별 목록 (하늘에 보낼 것만 빠르게 읽기 위해, 최근 1000개만 유지)

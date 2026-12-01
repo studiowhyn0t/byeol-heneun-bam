@@ -19,6 +19,12 @@ export default async function handler(req, res) {
 
     if (b.action === 'check') return send(res, 200, { ok: true });
 
+    if (b.action === 'getconfig') {
+      let config = {};
+      try { config = JSON.parse((await redis('GET', 'config')) || '{}') || {}; } catch {}
+      return send(res, 200, { config });
+    }
+
     if (b.action === 'config') {
       const c = b.config || {};
       const config = {

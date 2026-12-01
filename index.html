@@ -553,6 +553,10 @@ addEventListener('load',()=>{setTimeout(softResize,300);setTimeout(softResize,12
 /* =================== 날짜 =================== */
 const fmtDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const dayKey=(off=0)=>fmtDay(new Date(Date.now()+off*86400000));
+// 자정 직전에 쓰기 시작한 쪽지는 자정 뒤 잠깐(서버 15분, 화면은 여유 두고 13분)까지 전날 주제로 보냄
+const kstMin=()=>Math.floor(((Date.now()+9*3600e3)%86400000)/60000);
+function composeDay(){if(!work)return dayKey();if(work.day&&work.day!==dayKey()&&!(work.day===dayKey(-1)&&kstMin()<13))work.day=dayKey();return work.day||dayKey();}
+function composeTheme(){const d=composeDay();return dayPrefix(d===dayKey()?0:1)+themeShow(d);}
 const DAYWORD=['오늘','어제','그저께','그끄저께'];
 /* =================== 상태 =================== */
 const COLORS=["#f9c9cc","#fde8c4","#d8f4b4","#aef2f4","#e6cdf6","#fbfbf6"];
@@ -597,12 +601,13 @@ async function loadState(){try{const j=await api('/api/state');const seen=new Se
     config={lines:Array.isArray(j.config&&j.config.lines)?j.config.lines:[],themes:(j.config&&j.config.themes)||{},pos:(j.config&&j.config.pos)||{}};
     TODAY_COUNT=Number(j.count)||0;FEATURED=(j.featured&&/^\d{4}-\d{2}-\d{2}$/.test(j.featured.day))?{day:j.featured.day,count:Number(j.featured.count)||0}:null;DONATE=(j.donate&&typeof j.donate.kakao==='string')?j.donate.kakao:'';DONATE_INT=(j.donate&&typeof j.donate.kofi==='string')?j.donate.kofi:'';updDonate();onConfig();updJar();if(base==='jar'&&!jarClosing)buildJar(false);prefetchTr();}catch(e){if(!loadState.warned){loadState.warned=1;toast('하늘을 불러오지 못했어요');}}}
 const wq={};function queue(key,fn){wq[key]=(wq[key]||Promise.resolve()).then(fn,fn);return wq[key];}
-async function saveStar(item,pin){try{const j=await api('/api/stars',{text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
+async function saveStar(item,pin){try{const j=await api('/api/stars',{day:item.day,text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
     MINE.add(j.id);saveMine();if(j.hidden){MYH.push({...item,id:j.id,day:j.day,t:j.t});saveMYH();}
     if(j.care)setTimeout(()=>showCare(),2600);return j;}catch(e){toast(e.status===429?((e.data&&e.data.error)==='full'?'오늘 하늘이 가득 찼어요':'잠시 후 다시 보내주세요'):'별을 저장하지 못했어요');return null;}}
 async function deleteMine(st,pin){try{await api('/api/delete',{day:st.day,id:st.id,pin});MYH=MYH.filter(it=>!(it.id===st.id&&it.day===st.day));saveMYH();stars.delete(st.key);gone.set(st.key,Date.now());MINE.delete(st.id);saveMine();updJar();return true;}
   catch(e){return e.status===403?'비밀번호가 맞지 않아요':e.status===429?'비밀번호를 여러 번 틀려서 1시간 동안 잠겼어요':'지우지 못했어요';}}
 async function adminCall(action,extra){return api('/api/admin',{password:adminPw,action,...(extra||{})});}
+async function freshConfig(){try{const j=await adminCall('getconfig');return j.config||{};}catch(e){return null;}}
 async function saveConfig(c){try{await adminCall('config',{config:c});config=c;onConfig();return true;}catch(e){return false;}}
 async function adminDelete(st){try{await adminCall('delete',{items:[{day:st.day,id:st.id}]});stars.delete(st.key);return true;}catch(e){return'지우지 못했어요';}}
 let landingStars=[];
@@ -620,7 +625,7 @@ function onConfig(){const lines=POEM_KO;
     let best=null,bd=-1;for(let t=0;t<60;t++){const x=0.05+rnd()*0.9,y=0.1+rnd()*0.5;
       if(x>0.3&&x<0.7&&y>0.4)continue;let d=9;for(const p of pts)d=Math.min(d,Math.hypot((p.x-x)*1.6,p.y-y));if(d>bd){bd=d;best={x,y};}}pts.push(best);});
   landingStars=lines.map((text,i)=>({i,key:'poem:'+i,kind:'poem',text,color:COLORS[[2,0,1,3,0,4,5][i%7]],ix:pts[i].x,iy:pts[i].y,x:pts[i].x,y:pts[i].y,rot:rnd()*1.2,tx:(rnd()-.5)*.5,ty:(rnd()-.5)*.5}));
-  if(mode==='compose')$('theme').textContent=dayPrefix(0)+themeShow(dayKey());if(base==='jar')buildJar(false);}
+  if(mode==='compose')$('theme').textContent=composeTheme();if(base==='jar')buildJar(false);}
 loadState();setInterval(()=>{if(!document.hidden)loadState();},45000);
 (()=>{try{if(sessionStorage.getItem('byeol-hit'))return;sessionStorage.setItem('byeol-hit','1');}catch{}api('/api/hit',{lang:NAVL.split('-')[0],ref:/[?&]s=/.test(location.search)?'share':''}).catch(()=>{});})();
 // 번역 사용량 절약: 쪽지는 펼쳐 볼 때만 번역하고, 미리 번역하는 건 짧은 주제 몇 개뿐
@@ -628,7 +633,7 @@ function prefetchTr(){if(!TR)return;const L=[];
   for(let o=0;o<4;o++){const t=config.themes&&config.themes[dayKey(-o)];if(t)L.push(t);}wantTr(L);}
 function onTrArrive(){if(reading){const t=readText(reading.st);if(t!==reading.text){const G=geomOfText(t);const r=reading;
     const fr=(r.G.KE-r.P)/Math.max(1,r.G.KE-KS);r.G=G;r.P=Math.max(KS,G.KE-fr*(G.KE-KS));r.text=t;drawText(G,t);}}
-  if(mode==='compose')$('theme').textContent=dayPrefix(0)+themeShow(dayKey());if(base==='jar'&&!jarClosing)buildJar(false);}
+  if(mode==='compose')$('theme').textContent=composeTheme();if(base==='jar'&&!jarClosing)buildJar(false);}
 // 자살·자해를 암시하는 쪽지를 보낸 사람에게 조용히 건네는 안내 (숨김 처리는 알리지 않음)
 const CARE={ko:['오늘을 지나온 당신을 응원해요.','내일의 밤하늘에도 함께해 주세요.'],
   en:['You made it through today, and we\'re cheering for you.','We hope to see you under tomorrow\'s night sky too.'],
@@ -685,7 +690,7 @@ function applyUI(){document.title=UIT('별 헤는 밤');$('madeBy').textContent=
   $('rPinGo').textContent=UIT('확인');$('hint').textContent=UIT('종이를 눌러 한 번씩 감아 접어요');$('reopenBtn').textContent=UIT('다시 펼치기');$('sendBtn').textContent=UIT('보내기');
   $('rDel').textContent=UIT($('rDel').dataset.c?'정말 지우기':'지우기');$('jarBtn').setAttribute('aria-label',UIT('지난 별 보기'));
   $('lgA').textContent='All';$('lgB').textContent=ALT_LBL;$('lgA').classList.toggle('on',LMODE==='all');$('lgB').classList.toggle('on',LMODE==='loc');
-  if(mode==='compose')$('theme').textContent=dayPrefix(0)+themeShow(dayKey());if(base==='jar'&&!jarClosing)buildJar(false);}
+  if(mode==='compose')$('theme').textContent=composeTheme();if(base==='jar'&&!jarClosing)buildJar(false);}
 $('langBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('madeBy').addEventListener('pointerdown',e=>e.stopPropagation());$('donateBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('donateModal').addEventListener('pointerdown',e=>e.stopPropagation());
 $('donateBtn').onclick=()=>show('donateModal',true);$('careModal').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();hideCare();});$('donateClose').onclick=()=>show('donateModal',false);
 $('donateModal').onclick=e=>{if(e.target===$('donateModal'))show('donateModal',false);};$('donateGo').addEventListener('click',()=>setTimeout(()=>show('donateModal',false),300));$('rOrig').addEventListener('pointerdown',e=>e.stopPropagation());$('rShare').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -871,9 +876,9 @@ const inp=$('stripInput');
 function pickPaper(i){if(['fold','unfold','send','read'].includes(mode)||(work&&mode==='made'))return;
   if(base!=='today')setBase('today');selPaper(i);
   if(mode==='compose'){if(work.color===COLORS[i]){cancelCompose();return;}work.color=COLORS[i];return;}
-  const G=geomOfText('');mode='compose';work={color:COLORS[i],P:KS,G,text:'',lastValid:''};drawText(G,'');inp.value='';$('pin').value='';syncSlots('pin');
+  const G=geomOfText('');mode='compose';work={color:COLORS[i],P:KS,G,text:'',lastValid:'',day:dayKey()};drawText(G,'');inp.value='';$('pin').value='';syncSlots('pin');
   const t=composeTarget(G);work.view={...t};
-  $('theme').textContent=dayPrefix(0)+themeShow(dayKey());show('theme',true);show('stripInput',true);show('pinRow',true);updFoldLbl();
+  $('theme').textContent=composeTheme();show('theme',true);show('stripInput',true);show('pinRow',true);updFoldLbl();
   setTimeout(()=>{if(mode==='compose')inp.focus({preventScroll:true});},350);}
 function updFoldLbl(){show('foldLbl',mode==='compose'&&inp.value.trim().length>0);}
 function onType(){if(mode!=='compose')return;let v=inp.value;let G=geomOfText(v);
@@ -929,10 +934,10 @@ function openAdmin(){cancelCompose();const box=$('aThemes');box.innerHTML='';
   const dDiff=k=>{const p=x=>{const[y,m,d]=x.split('-');return Date.UTC(+y,+m-1,+d);};return Math.round((p(k)-p(dayKey()))/86400000);};
   for(const k of [...new Set(keys)]){const o=dDiff(k);const row=document.createElement('div');row.className='tr'+(o===0?' today':o<0?' past':'');const sp=document.createElement('span');
     const[y,m,d]=k.split('-');const wd='일월화수목금토'[new Date(+y,+m-1,+d).getDay()];
-    sp.textContent=`${y!==dayKey().slice(0,4)?y.slice(2)+'.':''}${+m}월 ${+d}일 (${o===0?'오늘':wd})`;const i=document.createElement('input');i.dataset.k=k;i.value=(config.themes||{})[k]||'';i.placeholder='자유 주제';
+    sp.textContent=`${y!==dayKey().slice(0,4)?y.slice(2)+'.':''}${+m}월 ${+d}일 (${o===0?'오늘':wd})`;const i=document.createElement('input');i.dataset.k=k;i.value=(config.themes||{})[k]||'';i.dataset.o=i.value;i.placeholder='자유 주제';
     row.append(sp,i);box.appendChild(row);if(o===0)todayRow=row;}
   statsLoaded=false;adminTab('notes');
-  $('aLines').value=(config.lines||[]).join('\n');$('aNote').textContent='';
+  $('aLines').value=(config.lines||[]).join('\n');$('aLines').dataset.o=$('aLines').value;$('aNote').textContent='';
   adminDay=null;adminData=null;loadAdmin();show('admin',true);}
 $('aClose').onclick=()=>show('admin',false);
 let statsLoaded=false;
@@ -1061,11 +1066,15 @@ function endArrange(){arrange=null;mode='idle';show('arrangeBar',false);$('fan')
 $('arCancel').onclick=endArrange;
 $('arReset').onclick=()=>{const L=layoutKey();const keep=arrange;arrange=null;keep.pts=landingStars.map(st=>{const c=config.pos;const save=c&&c[L];if(c)c[L]=null;const[x,y]=poemPx(st);if(c)c[L]=save;return[x/VW,y/VH];});arrange=keep;};
 $('arSave').onclick=async()=>{const L=layoutKey();const pts=arrange.pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);
-  const ok=await saveConfig({...config,pos:{...(config.pos||{}),[L]:pts}});toast(ok?'별 위치를 저장했어요':'저장하지 못했어요');if(ok)endArrange();};
+  const f=await freshConfig();const ok=!!f&&await saveConfig({...f,pos:{...(f.pos||{}),[L]:pts}});toast(ok?'별 위치를 저장했어요':'저장하지 못했어요');if(ok)endArrange();};
 document.querySelectorAll('#admin .aSaveBtn').forEach(b=>b.onclick=()=>adminSave());
-const adminSave=async()=>{const themes={...(config.themes||{})};$('aThemes').querySelectorAll('input').forEach(i=>{const v=i.value.trim().slice(0,40);if(v)themes[i.dataset.k]=v;else delete themes[i.dataset.k];});
-  const lines=$('aLines').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,24);
-  $('aNote').textContent='저장하는 중…';const ok=await saveConfig({...config,lines,themes});
+// 다른 기기·오래 열어 둔 창에서 저장해도 남이 고친 주제를 되돌리지 않도록: 서버의 최신 설정에 '이 창에서 바꾼 칸'만 덮어씀
+const adminSave=async()=>{$('aNote').textContent='저장하는 중…';const f=await freshConfig();if(!f){$('aNote').textContent='저장하지 못했어요';return;}
+  const themes={...(f.themes||{})};const ins=[...$('aThemes').querySelectorAll('input')];
+  ins.forEach(i=>{if(i.value===i.dataset.o)return;const v=i.value.trim().slice(0,40);if(v)themes[i.dataset.k]=v;else delete themes[i.dataset.k];});
+  const la=$('aLines');const lines=la.value!==la.dataset.o?la.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,24):(f.lines||[]);
+  const ok=await saveConfig({...f,lines,themes});
+  if(ok){ins.forEach(i=>{i.value=themes[i.dataset.k]||'';i.dataset.o=i.value;});la.value=lines.join('\n');la.dataset.o=la.value;}
   $('aNote').textContent=ok?'저장했어요':'저장하지 못했어요';};
 /* =================== 입력 =================== */
 let ptr=null;
@@ -1238,7 +1247,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;fra
   requestAnimationFrame(frame);}
 async function land(){const s=sending;sending=null;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const step=2*PI/5;
   const rot=(((s.rot+PI*2)%step)+step)%step-step/2;
-  const item={id,text:work.text,color:work.color,x:+s.x.toFixed(4),y:+s.y.toFixed(4),rot:+rot.toFixed(3),tx:+s.tx.toFixed(3),ty:+s.ty.toFixed(3),t:Date.now(),day:dayKey()};
+  const item={id,text:work.text,color:work.color,x:+s.x.toFixed(4),y:+s.y.toFixed(4),rot:+rot.toFixed(3),tx:+s.tx.toFixed(3),ty:+s.ty.toFixed(3),t:Date.now(),day:composeDay()};
   const key='tmp:'+id;stars.set(key,{...item,key,owner:'me',local:true});
   const pin=work.pin;work=null;mode='idle';selPaper(-1);
   const j=await saveStar(item,pin);stars.delete(key);

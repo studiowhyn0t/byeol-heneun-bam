@@ -1,4 +1,4 @@
-import { pipeline, kstDay, publicStar, send, parseHash, fail } from './_lib.js';
+import { redis, pipeline, kstDay, publicStar, send, parseHash, fail } from './_lib.js';
 
 // 최근 4일의 별과 사이트 설정을 돌려줍니다.
 // 저장소 사용량을 줄이려고 ① 날짜마다 최근 별 목록(r:날짜)만 읽고 ② 결과를 잠깐 기억해 두고 ③ CDN이 1분 동안 대신 응답해요.
@@ -58,8 +58,11 @@ export default async function handler(req, res) {
   try {
     const now = Date.now();
     if (!memo || now - memo.at > 30000 || memo.body.today !== kstDay()) memo = { at: now, body: await build() };
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
-    res.status(200).json(memo.body);
+    // 주제 설정은 기억해 둔 값을 쓰지 않고 매번 새로 읽음 (명령 1번) → 서버마다 주제가 달라지지 않게
+    let config = memo.body.config;
+    try { config = JSON.parse((await redis('GET', 'config')) || '{}') || {}; } catch {}
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30');
+    res.status(200).json({ ...memo.body, config });
   } catch (e) {
     fail(res, e);
   }
