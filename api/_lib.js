@@ -61,7 +61,12 @@ export async function allow(key, max, sec) {
 }
 export async function count(key) { return Number(await redis('GET', 'rl:' + key)) || 0; }
 export async function bump(key, sec) { await pipeline([['SET', 'rl:' + key, '0', 'EX', String(sec), 'NX'], ['INCR', 'rl:' + key]]); }
-export function fail(res, e) { console.error(e); send(res, 500, { error: 'server_error' }); }
+export function fail(res, e) {
+  console.error(e);
+  // Upstash 무료 한도 초과(월 명령 수·용량) → 화면에 안내문을 띄우게 알려줌
+  if (/limit exceeded|max .*limit|quota|exceed/i.test(String(e && e.message || ''))) return send(res, 503, { error: 'storage_full' });
+  send(res, 500, { error: 'server_error' });
+}
 
 export function safeEqual(a, b) {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));

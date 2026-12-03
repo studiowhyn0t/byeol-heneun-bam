@@ -601,8 +601,17 @@ const canVanish=st=>!!st&&st.kind!=='npc'&&st.kind!=='poem'&&st.owner!=='me'&&!s
 const saveMine=()=>{try{localStorage.setItem('byeol-mine',JSON.stringify([...MINE]));}catch{}};
 const me=()=>'me';online=true;
 let adminPw=null;
+/* 무료 저장 공간이 다 찼을 때 띄우는 안내 */
+function storageFull(){if(storageFull.off||document.getElementById('spaceNote'))return;const ko=(typeof ALT_UI==='undefined'||ALT_UI==='ko')&&LMODE!=='all';
+ const d=document.createElement('div');d.id='spaceNote';
+ d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;width:min(92vw,420px);box-sizing:border-box;padding:18px 44px 18px 22px;background:rgba(12,14,24,.92);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:rgba(255,255,255,.9);font-size:19px;line-height:1.55;word-break:keep-all;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+ d.innerHTML=(ko?'별헤는밤은 무료 저장 공간으로 운영되고 있어요.<br>이번 달 공간이 가득 차서 지금은 별을 새로 띄우거나 불러올 수 없어요.<br>다음 달 초에 밤하늘이 다시 열려요. 찾아와 줘서 고마워요.'
+  :'Byeol-heneun-bam runs on free storage, and this month\'s space is full.<br>New stars can\'t be added or loaded right now.<br>The sky reopens early next month. Thank you for visiting.')
+  +'<button aria-label="close" style="position:absolute;right:10px;top:8px;background:none;border:0;color:inherit;font-size:24px;cursor:pointer">×</button>';
+ d.querySelector('button').onclick=e=>{e.stopPropagation();storageFull.off=true;d.remove();};d.addEventListener('pointerdown',e=>e.stopPropagation());
+ document.body.appendChild(d);}
 async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
-  let j=null;try{j=await r.json();}catch{}if(!r.ok)throw Object.assign(new Error((j&&j.error)||'error'),{status:r.status,data:j});return j;}
+  let j=null;try{j=await r.json();}catch{}if(r.status===503&&j&&j.error==='storage_full')storageFull();if(!r.ok)throw Object.assign(new Error((j&&j.error)||'error'),{status:r.status,data:j});return j;}
 function normStar(it){const t=+it.t||0;return{key:it.day+':'+it.id,owner:MINE.has(it.id)?'me':'x',id:String(it.id),text:String(it.text||'').slice(0,60),
   color:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:COLORS[0],x:clamp01(+it.x),y:clamp01(+it.y),rot:+it.rot||0,tx:+it.tx||0,ty:+it.ty||0,t,day:String(it.day),...(it.hidden?{hidden:true,flag:String(it.flag||'')}:{})};}
 async function loadState(){loadState.at=Date.now();try{const j=await api('/api/state');const seen=new Set();
