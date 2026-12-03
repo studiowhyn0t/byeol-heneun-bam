@@ -6,7 +6,9 @@ Vercel(무료)과 Upstash Redis(무료 저장소)를 사용해요.
 ## 폴더 구성
 
 - `index.html`: 화면 전체
-- `fonts/gyuri.ttf`: 나눔손글씨 규리의 일기
+- `fonts/gyuri.ttf`: 나눔손글씨 규리의 일기 원본 (페이지에서는 안 씀)
+- `fonts/gyuri-a.woff`: 자주 쓰는 글자(완성형 한글 2,350자·영문·기호)만 담은 폰트, 처음에 이것만 받음
+- `fonts/gyuri-b.woff`: 나머지 드문 한글, 그 글자가 화면에 나올 때만 받음
 - `sound/musicbox_loop.mp3`: 배경 음악 (오른쪽 위 '소리 켜기'로 재생)
 - `api/`: 서버 기능 (별 저장, 비밀번호 확인, 관리자 기능)
 - `vercel.json`, `package.json`: Vercel 설정
