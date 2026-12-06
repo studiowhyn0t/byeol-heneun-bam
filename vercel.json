@@ -39,5 +39,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "missing": [
+        {
+          "type": "query",
+          "key": "old"
+        }
+      ],
+      "destination": "https://starry-bam.com/$1",
+      "permanent": true
+    }
   ]
 }
