@@ -1451,18 +1451,23 @@ const ymd=k=>{if(!k)return'';const[y,m,d]=k.split('-');return RT(`${y}년 ${+m}�
 const addDay=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 const ROOM_MAX=500,ROOM_DAYS=7,ROOM_KEEP=7;
 const roomUrl=id=>location.origin+'/n/'+id;
+// 시간대: 밤하늘 날짜는 만든 사람이 있는 곳 기준. 보는 사람 시간대가 다르면 날짜 옆에 어디 기준인지 붙임
+const MY_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul';}catch{return'Asia/Seoul';}})();
+const dayInTz=(tz,off=0)=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+off*86400000));}catch{return dayKey(off);}};
+const tzPlace=tz=>tz==='Asia/Seoul'?RT('한국','Korea'):String(tz||'').split('/').pop().replace(/_/g,' ');
+const tzNote=()=>(RM&&RM.tz&&RM.tz!==MY_TZ&&!RM.preview)?RT(` (${tzPlace(RM.tz)} 기준)`,` (${tzPlace(RM.tz)} time)`):'';
 const roomFull=()=>!!RM&&RM.count>=(RM.max||ROOM_MAX);
 const canWrite=()=>!RM||(RM.status==='open'&&!roomFull());
 let MYSKY=[];try{MYSKY=JSON.parse(localStorage.getItem('byeol-myskies')||'[]')||[];}catch{}
-const saveMySky=()=>{try{MYSKY=MYSKY.filter(x=>x&&x.until>=dayKey()).slice(-30);localStorage.setItem('byeol-myskies',JSON.stringify(MYSKY));}catch{}};
+const saveMySky=()=>{try{MYSKY=MYSKY.filter(x=>x&&x.until>=dayInTz(MY_TZ,-1)).slice(-30);localStorage.setItem('byeol-myskies',JSON.stringify(MYSKY));}catch{}};
 function roomLines(){const R=RM;if(!R)return[];
   if(R.status==='loading')return['…'];
   if(R.status==='gone')return[RT('이 밤하늘은 사라졌거나 찾을 수 없어요.','This night sky has gone or can\'t be found.')];
-  if(R.status==='soon')return[RT(`${md(R.start)}에 열려요`,`Opens on ${md(R.start)}`),RT('오늘의 주제: ','Today\'s question: ')+R.theme];
-  if(R.status==='closed')return[RT('이 밤하늘은 닫혔어요','This night sky has closed'),RT(`${md(R.until)}까지 볼 수 있어요`,`You can look until ${md(R.until)}`)];
+  if(R.status==='soon')return[RT(`${md(R.start)}에 열려요`,`Opens on ${md(R.start)}`)+tzNote(),RT('오늘의 주제: ','Today\'s question: ')+R.theme];
+  if(R.status==='closed')return[RT('이 밤하늘은 닫혔어요','This night sky has closed'),RT(`${md(R.until)}까지 볼 수 있어요`,`You can look until ${md(R.until)}`)+tzNote()];
   const L=[roomFull()?RT('이 밤하늘은 별로 가득 찼어요','This night sky is full of stars'):UIT('색지를 골라 글을 시작하세요.'),RT('오늘의 주제: ','Today\'s question: ')+R.theme];
   const n=R.count||0;if(n>0)L.push(RT(`별이 ${n}개 모였어요`,`${n} ${n===1?'star has':'stars have'} gathered`));
-  if(!R.preview)L.push(RT(`${md(R.end)}까지 열려 있어요`,`Open until ${md(R.end)}`));return L;}
+  if(!R.preview)L.push(RT(`${md(R.end)}까지 열려 있어요`,`Open until ${md(R.end)}`)+tzNote());return L;}
 // 화면 요소 켜고 끄기 (setBase·applyUI 때마다)
 function roomUI(){const L=base==='landing';
   show('mkSky',!RM&&L);$('mkSky').textContent=RT('나만의 밤하늘 만들기','Make your own night sky');
@@ -1501,14 +1506,15 @@ function openMake(){if(mode==='compose')cancelCompose();if(mode!=='idle')return;
   T('mkFrom','부터','from');T('mkTo','까지','until');T('mkL4','관리자 비밀번호:','Admin password:');T('mkL5','비밀번호 확인:','Confirm:');
   T('mkCancel','돌아가기','Back');T('mkPreview','밤하늘 미리보기','Preview the sky');
   $('mkName').placeholder=RT('별 헤는 밤','Counting Stars');$('mkTheme').placeholder=RT('자유 주제','Free topic');
-  const today=dayKey(),s=$('mkStart'),e=$('mkEnd');s.min=today;s.max=addDay(today,30);if(!s.value||s.value<today)s.value=today;mkDates();
+  const today=dayInTz(MY_TZ),s=$('mkStart'),e=$('mkEnd');s.min=today;s.max=addDay(today,30);if(!s.value||s.value<today)s.value=today;mkDates();
   $('mkErr').textContent='';renderMySkies();show('mkView',true);}
-function mkDates(){const s=$('mkStart'),e=$('mkEnd'),today=dayKey();if(s.value<today)s.value=today;
+function mkDates(){const s=$('mkStart'),e=$('mkEnd'),today=dayInTz(MY_TZ);if(s.value<today)s.value=today;
   e.min=s.value;e.max=addDay(s.value,ROOM_DAYS-1);if(!e.value||e.value<e.min)e.value=addDay(s.value,ROOM_DAYS-1);if(e.value>e.max)e.value=e.max;
   const until=addDay(e.value,ROOM_KEEP);
   $('mkDateNote').innerHTML='';[RT('*최대 7일까지 운영할 수 있어요.','*A sky can stay open for up to 7 days.'),
     RT(`*밤하늘은 마지막 날 기준 일주일 뒤인 ${ymd(until)}까지만 볼 수 있어요. 그 뒤엔 사라져요.`,`*It can be viewed until ${ymd(until)}, a week after the last day. Then it disappears.`),
-    RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요.','*Each sky holds up to 500 stars.')].forEach((t,i)=>{if(i)$('mkDateNote').append(document.createElement('br'));$('mkDateNote').append(t);});
+    RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요.','*Each sky holds up to 500 stars.'),
+    RT(`*날짜는 지금 계신 곳(${tzPlace(MY_TZ)}) 시간 기준이에요. 다른 나라 친구에게는 날짜 옆에 어디 기준인지 함께 보여요.`,`*Dates follow your local time (${tzPlace(MY_TZ)}). Friends elsewhere will see which time zone the dates follow.`)].forEach((t,i)=>{if(i)$('mkDateNote').append(document.createElement('br'));$('mkDateNote').append(t);});
   $('mkPwNote').innerHTML='';[RT('*영문이나 숫자 4자리 (예: asdf, ab12)','*4 letters or numbers (e.g. asdf, ab12)'),
     RT('*쪽지에 admin을 쓰고 비밀번호를 넣은 뒤 접기를 누르면 관리자 모드로 들어가 쪽지를 지우거나 주제를 바꿀 수 있어요.','*Write "admin" on a strip, enter this password and tap Fold to open admin mode, where you can delete notes or change the question.'),
     RT('*비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.','*The password can\'t be recovered, so please remember it.')].forEach((t,i)=>{if(i)$('mkPwNote').append(document.createElement('br'));$('mkPwNote').append(t);});}
@@ -1523,7 +1529,7 @@ function mkRead(){const name=$('mkName').value.trim()||$('mkName').placeholder,t
   let err='';if(!start||!end||end<start)err=RT('운영 기간을 확인해 주세요','Please check the dates');
   else if(!/^[a-z0-9]{4}$/.test(pw))err=RT('관리자 비밀번호를 영문·숫자 4자리로 정해 주세요','Set a 4-character admin password (letters or numbers)');
   else if(pw!==pw2)err=RT('비밀번호 확인이 서로 달라요','The passwords don\'t match');
-  $('mkErr').textContent=err;return err?null:{name:name.slice(0,20),theme:theme.slice(0,40),start,end,pw,pw2,lang:KO_VIEW()?'ko':'en'};}
+  $('mkErr').textContent=err;return err?null:{name:name.slice(0,20),theme:theme.slice(0,40),start,end,pw,pw2,lang:KO_VIEW()?'ko':'en',tz:MY_TZ};}
 $('mkCancel').onclick=()=>show('mkView',false);
 $('mkPreview').onclick=()=>{const c=mkRead();if(!c)return;Object.assign(mkPreset,c);show('mkView',false);enterPreview(c);};
 /* ---- 미리보기: 내 화면에서만 시험으로 접어 보고 저장하지 않음 ---- */
@@ -1538,7 +1544,7 @@ function exitPreview(){if(!RM||!RM.preview)return;if(reading)finishRead();if(['c
   selPaper(-1);setBase('landing');applyUI();loadState();}
 $('pvBack').onclick=()=>{if(['fold','made','send'].includes(mode))return;exitPreview();openMake();};
 $('pvOpen').onclick=async()=>{if(['fold','made','send'].includes(mode))return;const b=$('pvOpen');if(b.disabled)return;b.disabled=true;
-  const c=mkPreset;try{const j=await api('/api/room/create',{name:c.name,theme:c.theme,start:c.start,end:c.end,pw:c.pw,pw2:c.pw2,lang:c.lang});
+  const c=mkPreset;try{const j=await api('/api/room/create',{name:c.name,theme:c.theme,start:c.start,end:c.end,pw:c.pw,pw2:c.pw2,lang:c.lang,tz:c.tz});
     MYSKY.push({id:j.id,name:c.name,until:j.until});saveMySky();exitPreview();openShare(j.id,c.name,j.until);
     ['mkName','mkTheme','mkPw','mkPw2'].forEach(id=>$(id).value='');}
   catch(e){const k=e.data&&e.data.error;
@@ -1562,7 +1568,7 @@ function openRoomAdmin(j){Object.assign(RM,j.room);rAdminStars=j.stars||[];rSel.
   T('raTitle','밤하늘 관리','Sky admin');T('raClose','닫기','Close');T('raLinkSec','링크','Link');T('raThemeSec','종이별 주제','Question');T('raListSec','쪽지','Notes');
   T('raCopy','링크 복사','Copy link');T('raSaveTheme','바꾸기','Change');T('raSelAll','전체 선택','Select all');T('raDel','선택한 쪽지 지우기','Delete selected');
   const info=$('raInfo');info.innerHTML='';const line=(a,b)=>{const d=document.createElement('div');d.append(a+' ');const x=document.createElement('b');x.textContent=b;d.append(x);info.append(d);};
-  line(RT('이름:','Name:'),RM.name);line(RT('운영 기간:','Open:'),`${md(RM.start)} ~ ${md(RM.end)}`);line(RT('볼 수 있는 날:','Viewable until:'),md(RM.until));
+  line(RT('이름:','Name:'),RM.name);line(RT('운영 기간:','Open:'),`${md(RM.start)} ~ ${md(RM.end)}`+RT(` (${tzPlace(RM.tz)} 시간 기준)`,` (${tzPlace(RM.tz)} time)`));line(RT('볼 수 있는 날:','Viewable until:'),md(RM.until));
   line(RT('붙은 별:','Stars:'),`${RM.count} / ${RM.max||ROOM_MAX}`);
   const n=document.createElement('div');n.className='fnote';n.textContent=RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요. 500개가 차면 더는 쓸 수 없고, 쪽지를 지우면 그만큼 다시 쓸 수 있어요.','*Each sky holds up to 500 stars. When it\'s full no one can write; deleting notes frees up space.');info.append(n);
   $('raLink').textContent=roomUrl(RM.id).replace(/^https?:\/\//,'');$('raTheme').value=RM.theme;$('raNote').textContent='';renderRoomAdmin();show('radmin',true);}
