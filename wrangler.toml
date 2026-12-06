@@ -1,9 +1,19 @@
 name = "byeol-heneun-bam"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
+
+# public/ 폴더의 화면 파일. /api/* 와 /n/* 는 먼저 worker.js가 처리
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/n/*"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "byeol-heneun-bam"
 database_id = "b21500e1-ccbd-49a2-848d-0710e66a7337"
+
+[observability]
+enabled = true

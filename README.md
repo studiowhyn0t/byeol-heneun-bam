@@ -1,7 +1,7 @@
 # 별 헤는 밤 — 배포 안내 (Cloudflare)
 
 누구나 접속해서 종이별을 띄울 수 있는 사이트예요.
-Cloudflare Pages(무료)와 Cloudflare D1(무료 데이터베이스)을 사용해요.
+Cloudflare Workers(무료, 정적 파일 + 서버 기능)와 Cloudflare D1(무료 데이터베이스)을 사용해요.
 
 ## 폴더 구성
 
@@ -10,22 +10,23 @@ Cloudflare Pages(무료)와 Cloudflare D1(무료 데이터베이스)을 사용�
 - `public/_headers`: 보안·캐시 설정
 - `functions/api/`: 서버 기능 (별 저장, 비밀번호 확인, 관리자 기능, 번역)
 - `functions/api/room/`: 나만의 밤하늘 (만들기, 별 붙이기, 지우기, 관리자)
+- `worker.js`: 입구. /api/*, /n/* 는 서버 기능으로, 나머지는 public/ 화면 파일로 보냄
 - `functions/n/[id].js`: 밤하늘 주소(/n/아이디). 링크 미리보기에 밤하늘 이름이 뜨게 함
 - `lib/`: 서버 공통 도구
-- `wrangler.toml`: Cloudflare 설정 (D1 연결)
+- `wrangler.toml`: Cloudflare 설정 (정적 파일 폴더, D1 연결)
 - `tools/`: 로컬 시험 서버(`node tools/dev.mjs`), 예전 Upstash 백업을 D1으로 옮기는 변환기
 
 ## Cloudflare에 연결하기
 
-1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git**
-2. 이 저장소를 고르고, Production branch는 `cloudflare`(이사 끝난 뒤엔 `main`), Build command는 비우고, Build output directory는 `public`
-3. D1 연결은 `wrangler.toml`에 들어 있어요 (데이터베이스 이름 `byeol-heneun-bam`)
-4. **Settings → Variables and Secrets**에 아래를 넣으세요 (Secret으로)
+1. Cloudflare 대시보드 → **Workers & Pages → Create application → From Git repository → Continue with GitHub**
+2. 이 저장소를 고르고, Worker 이름은 `byeol-heneun-bam`(wrangler.toml의 name과 같게), Build command는 비우고, Deploy command는 `npx wrangler deploy` 그대로
+3. 배포할 브랜치는 `cloudflare` (이사가 끝나면 main으로 합쳐도 돼요)
+4. **Settings → Variables and Secrets**에 아래를 **Secret**으로 넣으세요
    - `ADMIN_PASSWORD`: 관리자 비밀번호 숫자 4자리
    - `DEEPL_API_KEY`: 번역 키 (선택)
    - `DONATE_KAKAO_URL`, `DONATE_KOFI_URL`: 후원 링크 (선택)
    - `PIN_SALT`는 넣지 마세요. 예전 사이트도 기본값을 썼기 때문에, 바꾸면 기존 별의 지우기 비밀번호가 맞지 않게 돼요.
-5. **Custom domains**에서 `starry-bam.com`을 연결하세요.
+5. **Settings → Domains & Routes → Add → Custom domain**에서 `starry-bam.com`을 연결하세요.
 
 ## 나만의 밤하늘
 
