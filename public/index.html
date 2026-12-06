@@ -1605,6 +1605,8 @@ $('seeSky').onclick=()=>{if(mode==='idle')setBase('today');};
 addEventListener('keydown',e=>{if(e.key==='Escape')['mkView','shareView','radmin'].forEach(id=>show(id,false));});
 // 나만의 밤하늘도 첫 화면은 메인처럼 북두칠성(별 헤는 밤 시 구절)
 if(ROOM_ID){RM={id:ROOM_ID,name:'',theme:'',status:'loading',count:0,max:ROOM_MAX};onConfig();loadRoom();}
+// 나만의 밤하늘은 친구들이 붙인 별이 금방 보이도록 20초마다 새로 불러옴 (화면을 보고 있을 때만)
+if(ROOM_ID)setInterval(()=>{if(!document.hidden&&RM&&!RM.preview&&RM.status!=='gone')loadRoom();},20000);
 resize();setBase('landing');requestAnimationFrame(frame);
 const refont=()=>{geomCache.clear();if(gift&&gift.G){const fr=(gift.G.KE-gift.P)/Math.max(1,gift.G.KE-KS);gift.G=geomOfText(gift.text);gift.P=gift.G.KE-fr*(gift.G.KE-KS);gift.target=gift.P<=KS+0.001?KS:Math.max(KS,Math.round(gift.target));drawText(gift.G,gift.text);}if(reading)drawText(reading.G=geomOfText(readText(reading.st)),readText(reading.st));
   else if(work){work.G=geomOfText(mode==='compose'?inp.value:work.text);if(mode!=='compose')drawText(work.G,work.text);}};
