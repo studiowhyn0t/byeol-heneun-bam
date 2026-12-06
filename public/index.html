@@ -250,6 +250,9 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
   </section>
   <section class="apane hide" data-p="stats">
     <div id="aStats" class="stats"></div>
+    <div class="sec">이사: 예전 백업 가져오기</div>
+    <div class="acts" style="margin-top:6px"><label class="tog" style="cursor:pointer">백업 파일 고르기<input id="aImport" type="file" accept=".json,application/json" style="display:none"></label></div>
+    <div class="note" id="aImportNote" style="color:rgba(255,255,255,.75)"></div>
   </section>
   <div class="note" id="aNote"></div>
 </div></div>
@@ -1151,6 +1154,19 @@ function renderTop(list){const box=$('aTop');box.innerHTML='';$('aTopDay').textC
 /* ---- 방문 통계 ---- */
 const LANG_NAME={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어',es:'스페인어',fr:'프랑스어',de:'독일어',pt:'포르투갈어',vi:'베트남어',th:'태국어',id:'인도네시아어',ru:'러시아어',it:'이탈리아어',etc:'기타'};
 const SRC_NAME={share:'공유 링크',instagram:'인스타그램',threads:'스레드',kakao:'카카오톡',facebook:'페이스북',mobile_web:'모바일 브라우저',desktop_web:'PC 브라우저'};
+// 예전 Upstash 백업(JSON)을 골라 조금씩 나눠 보냄. 비밀편지(sp:) 같은 다른 사이트 데이터는 건너뜀
+$('aImport').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const note=$('aImportNote');
+  note.textContent='파일 읽는 중…';let items;try{items=JSON.parse(await f.text()).items;}catch{note.textContent='백업 파일을 읽지 못했어요';return;}
+  if(!Array.isArray(items)){note.textContent='별 헤는 밤 백업 파일이 아니에요';return;}
+  const keep=items.filter(it=>it&&/^(d|uv|pv|lang|src|trm|tr|trsrc):|^config$/.test(String(it.k)));
+  // 별이 많은 날은 120개씩 쪼개고, 나머지는 400개씩 묶음
+  const jobs=[];let pack=[];const push=()=>{if(pack.length){jobs.push(pack);pack=[];}};
+  for(const it of keep){if(/^d:/.test(it.k)&&Array.isArray(it.v)){for(let i=0;i<it.v.length;i+=240)jobs.push([{...it,v:it.v.slice(i,i+240)}]);}else{pack.push(it);if(pack.length>=400)push();}}push();
+  let done=0,rows=0;for(const j of jobs){let ok=false;for(let tr=0;tr<3&&!ok;tr++){try{const r=await adminCall('import',{items:j});rows+=r.rows||0;ok=true;}catch(err){await new Promise(r=>setTimeout(r,1500));}}
+    if(!ok){note.textContent=`중간에 멈췄어요 (${done}/${jobs.length}). 같은 파일을 다시 고르면 이어서 덮어써요.`;return;}
+    done++;note.textContent=`가져오는 중… ${done} / ${jobs.length}`;}
+  try{const c=await adminCall('counts');note.textContent=`다 가져왔어요. 별 ${c.stars}개 (${c.days}일), 통계 ${c.stats}줄, 기타 ${c.kv}개`;}catch{note.textContent='다 가져왔어요';}
+  statsLoaded=false;loadState();};
 async function loadStats(){const box=$('aStats');box.innerHTML='<div class="sub">불러오는 중…</div>';
   try{const j=await adminCall('stats');const rows=j.rows||[];const sum=(f)=>rows.reduce((a,r)=>a+f(r),0);
     const agg=(key)=>{const o={};rows.forEach(r=>{for(const[k,v]of Object.entries(r[key]||{}))o[k]=(o[k]||0)+v;});return Object.entries(o).sort((a,b)=>b[1]-a[1]);};

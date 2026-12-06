@@ -94,6 +94,34 @@ export async function onRequestPost(ctx) {
       return json({ ok: true, changed: sets.length });
     }
 
+    if (b.action === 'import') {
+      // 예전 Upstash 백업 가져오기 (관리자 화면 '백업 가져오기'가 조금씩 나눠 보냄). 같은 별은 덮어씀
+      const items = Array.isArray(b.items) ? b.items.slice(0, 600) : [];
+      const t = Math.floor(Date.now() / 1000);
+      const pairs = a => { const o = []; for (let i = 0; i + 1 < (a || []).length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+      const st = [];
+      const statQ = (day, kind, key, n) => DB.prepare('INSERT OR REPLACE INTO stats(day,kind,key,n) VALUES(?1,?2,?3,?4)').bind(day, kind, key, Number(n) || 0);
+      for (const it of items) {
+        const k = String(it && it.k || ''), v = it && it.v, exp = Number(it && it.ttl) > 0 ? t + Number(it.ttl) : null;
+        let m;
+        if ((m = /^d:(\d{4}-\d{2}-\d{2})$/.exec(k))) {
+          for (const [id, raw] of pairs(v)) { let s; try { s = JSON.parse(raw); } catch { continue; }
+            st.push(DB.prepare('INSERT OR REPLACE INTO stars(day,id,t,hidden,data) VALUES(?1,?2,?3,?4,?5)').bind(m[1], String(id), Number(s.t) || 0, s.hidden ? 1 : 0, String(raw))); }
+        } else if (k === 'config' && typeof v === 'string') st.push(DB.prepare("INSERT OR REPLACE INTO kv(k,v,exp) VALUES('config',?1,NULL)").bind(v));
+        else if ((m = /^uv:(.+)$/.exec(k))) st.push(statQ(m[1], 'uv_base', '', v));
+        else if ((m = /^pv:(.+)$/.exec(k))) st.push(statQ(m[1], 'pv', '', v));
+        else if ((m = /^(lang|src):(.+)$/.exec(k))) for (const [f, n] of pairs(v)) st.push(statQ(m[2], m[1], String(f), n));
+        else if (/^(trm|tr|trsrc):/.test(k) && typeof v === 'string') st.push(DB.prepare('INSERT OR REPLACE INTO kv(k,v,exp) VALUES(?1,?2,?3)').bind(k, v, exp));
+      }
+      for (let i = 0; i < st.length; i += 200) await DB.batch(st.slice(i, i + 200));
+      return json({ ok: true, rows: st.length });
+    }
+
+    if (b.action === 'counts') {
+      const r = await DB.prepare('SELECT (SELECT COUNT(*) FROM stars) AS stars, (SELECT COUNT(DISTINCT day) FROM stars) AS days, (SELECT COUNT(*) FROM stats) AS stats, (SELECT COUNT(*) FROM kv) AS kv').first();
+      return json(r || {});
+    }
+
     if (b.action === 'delete') {
       const items = (Array.isArray(b.items) ? b.items.slice(0, 500) : []).filter(it => isDay(it.day) && it.id);
       if (items.length) await DB.batch(items.map(it => DB.prepare('DELETE FROM stars WHERE day=?1 AND id=?2').bind(it.day, String(it.id))));
