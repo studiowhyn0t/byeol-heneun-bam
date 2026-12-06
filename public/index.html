@@ -278,7 +278,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
   <h2 id="shTitle">밤하늘이 열렸어요</h2>
   <p id="shSub"></p>
   <a id="shLink" class="bigLink" target="_blank" rel="noopener"></a>
-  <div class="facts"><button id="shCopy" class="main">링크 복사</button><button id="shShare" class="hide">공유하기</button></div>
+  <div class="facts"><button id="shCopy" class="main">링크 복사</button></div>
   <div class="facts" style="margin-top:26px"><a id="shGo" class="ul">내 밤하늘로 가기</a><button id="shClose">닫기</button></div>
   <p id="shNote" style="margin-top:22px;font-size:17px"></p>
 </div></div>
@@ -1553,11 +1553,10 @@ $('pvOpen').onclick=async()=>{if(['fold','made','send'].includes(mode))return;co
 /* ---- 열린 뒤: 링크 크게 + 복사 ---- */
 function openShare(id,name,until){const url=roomUrl(id);$('shTitle').textContent=RT('밤하늘이 열렸어요','Your night sky is open');
   $('shSub').textContent=name;const a=$('shLink');a.textContent=url.replace(/^https?:\/\//,'');a.href=url;$('shGo').href=url;
-  $('shCopy').textContent=RT('링크 복사','Copy link');$('shShare').textContent=RT('공유하기','Share');show('shShare',!!navigator.share);
+  $('shCopy').textContent=RT('링크 복사','Copy link');
   $('shGo').textContent=RT('내 밤하늘로 가기','Go to my sky');$('shClose').textContent=RT('닫기','Close');
   $('shNote').textContent=RT(`${md(until)}까지 볼 수 있어요. 링크를 잃어버리면 다시 찾을 수 없으니 꼭 저장해 두세요.`,`Viewable until ${md(until)}. Save this link — it can't be found again if lost.`);
-  $('shCopy').onclick=async()=>toast(await copyText(url)?'링크를 복사했어요':url,3000);
-  $('shShare').onclick=async()=>{try{await navigator.share({title:name,url});}catch{}};show('shareView',true);}
+  $('shCopy').onclick=async()=>toast(await copyText(url)?'링크를 복사했어요':url,3000);show('shareView',true);}
 $('shClose').onclick=()=>show('shareView',false);
 /* ---- 밤하늘 관리자 ---- */
 let rAdminPw=null,rAdminStars=[];const rSel=new Set();
