@@ -144,12 +144,58 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 #arrangeBar span{color:rgba(255,255,255,.6);width:100%;text-align:center;font-size:21px}
 #toast{position:fixed;left:50%;top:13%;z-index:30;transform:translateX(-50%);font-size:25px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
+/* ---- 나만의 밤하늘 ---- */
+#landing .lk{pointer-events:auto;display:inline-block;margin-top:22px;font-size:clamp(19px,4.8vw,24px);color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:5px}
+#fan.off{display:none}
+.panel{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.97);overflow:auto;touch-action:pan-y;display:flex;justify-content:center;padding:64px 20px 40px;-webkit-user-select:text;user-select:text}
+.panel .pbox{width:min(560px,100%);font-size:22px;margin:auto 0}
+.panel .frow{display:flex;align-items:baseline;gap:12px;margin:18px 0 0;flex-wrap:wrap}
+.panel .frow>label{flex:none;width:7.4em;text-align:right;color:rgba(255,255,255,.88)}
+.panel input{flex:1;min-width:8em;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:23px;outline:none;padding:1px 2px;border-radius:0;-webkit-user-select:text;user-select:text}
+.panel input::placeholder{color:rgba(255,255,255,.35)}
+.panel input:focus{border-bottom-color:#fff}
+.panel input[type=date]{flex:none;min-width:0;width:auto;color-scheme:dark;font-size:21px}
+.panel input.pw{flex:none;width:5.2em;letter-spacing:.45em;text-transform:lowercase}
+.panel .dates{flex:1;display:flex;flex-direction:column;gap:8px}
+.panel .dates span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel .fnote{margin:8px 0 0 calc(7.4em + 12px);font-size:17px;line-height:1.5;color:rgba(255,255,255,.55);word-break:keep-all}
+.panel .ferr{min-height:26px;margin-top:16px;text-align:center;color:#ffb3b3;font-size:19px}
+.panel .facts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 34px;margin-top:10px}
+.panel .facts button,.panel .ul{font-size:24px;text-decoration:underline;text-underline-offset:5px}
+.panel .facts .main{font-size:26px;color:#fff}
+.panel h2{margin:0;font-weight:400;font-size:30px}
+.panel .phead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.panel .phead button{font-size:22px;text-decoration:underline;text-underline-offset:4px}
+.panel .sec{margin:26px 0 8px;font-size:19px;color:rgba(255,255,255,.55)}
+.panel .mys a{display:block;color:rgba(255,255,255,.8);font-size:20px;margin:6px 0;text-decoration:underline;text-underline-offset:4px}
+.panel .mys small{color:rgba(255,255,255,.45);font-size:16px;margin-left:8px;text-decoration:none}
+.panel .pinfo{font-size:20px;line-height:1.6;color:rgba(255,255,255,.8)}
+.panel .pinfo b{font-weight:400;color:#fff}
+.panel .pinfo .fnote{margin-left:0}
+.panel .mlist{max-height:330px;overflow:auto;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}
+.panel .mrow{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:20px;cursor:pointer}
+.panel .mrow input{flex:none;width:18px;height:18px;accent-color:#fff;min-width:0}
+.panel .mrow .tx{flex:1;word-break:break-all}
+.panel .mrow i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.panel .mrow .tm{flex:none;font-size:15px;color:rgba(255,255,255,.45)}
+.panel .mrow .ftag{flex:none;font-size:14px;color:#ff9a9a;border:1px solid rgba(255,128,128,.6);border-radius:999px;padding:0 7px}
+.panel .empty{padding:14px 2px;color:rgba(255,255,255,.45);font-size:19px}
+.bigLink{display:block;margin:22px auto 8px;font-size:clamp(24px,6.4vw,34px);line-height:1.35;color:#fff;text-align:center;word-break:break-all;-webkit-user-select:all;user-select:all}
+.shareMsg{text-align:center}
+.shareMsg h2{margin-bottom:4px}
+.shareMsg p{margin:6px 0;color:rgba(255,255,255,.6);font-size:19px}
+.panel a{color:inherit}
+@media(max-width:560px){.panel .frow{gap:4px 10px}.panel .frow>label{width:100%;text-align:left;font-size:20px;color:rgba(255,255,255,.7)}.panel .fnote{margin-left:0}.panel input{min-width:0}.panel .pbox{font-size:21px}}
+#pvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:30px;font-size:23px;white-space:nowrap}
+#pvBar button{text-decoration:underline;text-underline-offset:5px}
+#pvBar .main{color:#fff}
+#pvTag{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:6;font-size:17px;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 12px;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <canvas id="gl"></canvas>
-<div id="landing" class="fade"><h1>별 헤는 밤</h1><p>색지를 골라 글을 시작하세요.</p></div>
+<div id="landing" class="fade"><h1>별 헤는 밤</h1><p>색지를 골라 글을 시작하세요.</p><button id="mkSky" class="lk hide">나만의 밤하늘 만들기</button><button id="seeSky" class="lk hide">별 보러 가기</button><br><a id="goHome" class="lk hide" href="/">별 헤는 밤으로 가기</a></div>
 <button id="hTitle" class="hide">별 헤는 밤</button>
 <a id="madeBy" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener noreferrer">만든 이</a>
 <button id="donateBtn" class="hide">후원하기</button>
@@ -212,6 +258,42 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 <div id="arrangeBar" class="hide"><span id="arrangeLbl"></span><button id="arSave">저장</button><button id="arReset">처음 배치로</button><button id="arCancel">취소</button></div>
 <button id="langBtn" aria-label="Language / 언어"><span id="lgA">All</span><i>·</i><span id="lgB">KR</span></button>
 <div id="toast"></div>
+<div id="mkView" class="panel hide"><div class="pbox">
+  <h2 id="mkTitle" style="text-align:center;margin-bottom:10px">나만의 밤하늘 만들기</h2>
+  <div class="frow"><label for="mkName" id="mkL1">밤하늘 이름:</label><input id="mkName" maxlength="20" autocomplete="off" spellcheck="false"></div>
+  <div class="frow"><label for="mkTheme" id="mkL2">종이별 주제:</label><input id="mkTheme" maxlength="40" autocomplete="off" spellcheck="false"></div>
+  <div class="frow"><label id="mkL3">운영 기간:</label><div class="dates"><span><input type="date" id="mkStart"><b id="mkFrom">부터</b></span><span><input type="date" id="mkEnd"><b id="mkTo">까지</b></span></div></div>
+  <div class="fnote" id="mkDateNote"></div>
+  <div class="frow"><label for="mkPw" id="mkL4">관리자 비밀번호:</label><input id="mkPw" class="pw" maxlength="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></div>
+  <div class="frow"><label for="mkPw2" id="mkL5">비밀번호 확인:</label><input id="mkPw2" class="pw" maxlength="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></div>
+  <div class="fnote" id="mkPwNote"></div>
+  <div class="ferr" id="mkErr"></div>
+  <div class="facts"><button id="mkCancel">돌아가기</button><button id="mkPreview" class="main">밤하늘 미리보기</button></div>
+  <div class="mys" id="mySkies"></div>
+</div></div>
+<div id="pvTag" class="hide">미리보기</div>
+<div id="pvBar" class="hide"><button id="pvBack">뒤로가기</button><button id="pvOpen" class="main">밤하늘 열고 링크 공유하기</button></div>
+<div id="shareView" class="panel hide"><div class="pbox shareMsg">
+  <h2 id="shTitle">밤하늘이 열렸어요</h2>
+  <p id="shSub"></p>
+  <a id="shLink" class="bigLink" target="_blank" rel="noopener"></a>
+  <div class="facts"><button id="shCopy" class="main">링크 복사</button><button id="shShare" class="hide">공유하기</button></div>
+  <div class="facts" style="margin-top:26px"><a id="shGo" class="ul">내 밤하늘로 가기</a><button id="shClose">닫기</button></div>
+  <p id="shNote" style="margin-top:22px;font-size:17px"></p>
+</div></div>
+<div id="radmin" class="panel hide"><div class="pbox">
+  <div class="phead"><h2 id="raTitle">밤하늘 관리</h2><button id="raClose">닫기</button></div>
+  <div id="raInfo" class="pinfo"></div>
+  <div class="sec" id="raLinkSec">링크</div>
+  <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap"><span id="raLink" style="flex:1;word-break:break-all;font-size:21px"></span><button id="raCopy" class="ul">링크 복사</button></div>
+  <div class="sec" id="raThemeSec">종이별 주제</div>
+  <div style="display:flex;gap:14px;align-items:baseline"><input id="raTheme" maxlength="40" autocomplete="off" spellcheck="false"><button id="raSaveTheme" class="ul">바꾸기</button></div>
+  <div class="sec" id="raListSec">쪽지</div>
+  <div id="raList" class="mlist"></div>
+  <div class="facts" style="justify-content:flex-start"><button id="raSelAll">전체 선택</button><button id="raDel">선택한 쪽지 지우기</button></div>
+  <div class="ferr" id="raNote"></div>
+</div></div>
+
 <script>
 (()=>{
 "use strict";
@@ -409,16 +491,20 @@ const FLIP=RX(PI);const rzF=G=>36*D2R+72*D2R*Math.round((G.RZ0-36*D2R)/(72*D2R))
 const STD=makeGeom(10,0.55);const STDM=poseMesh(STD,STD.KE);
 const FONT='"GyuRi", "Nanum Pen Script", cursive';
 /* =================== 언어 (원어 ↔ 방문자 언어) =================== */
+// 나만의 밤하늘 주소(/n/아이디)인지
+const ROOM_ID=(/^\/n\/([a-z2-9]{10})\/?$/.exec(location.pathname)||[])[1]||null;
+// RM: 지금 보고 있는 나만의 밤하늘 (미리보기 포함). 없으면 메인 하늘
+let RM=null;
 const NAVL=String((window.__LANG_OVERRIDE)||(navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();
-const IS_KO=NAVL.startsWith('ko');
+const IS_KO=ROOM_ID?true:NAVL.startsWith('ko');
 // 언어 모드는 두 가지: 'ko'(한국어) / 'alt'(한국 방문자는 영어, 다른 나라 방문자는 그 나라 언어)
 const ALT_NAV=NAVL;
 function pickTarget(l){const b=l.split('-')[0];if(b==='zh')return/hant|tw|hk|mo/.test(l)?'ZH-HANT':'ZH-HANS';if(b==='pt')return/pt-pt/.test(l)?'PT-PT':'PT-BR';
   if(b==='en')return/gb|au|nz|ie/.test(l)?'EN-GB':'EN-US';if(b==='no'||b==='nn')return'NB';
   const ok=['ar','bg','cs','da','de','el','es','et','fi','fr','he','hu','id','it','ja','ko','lt','lv','nl','pl','ro','ru','sk','sl','sv','th','tr','uk','vi'];return ok.includes(b)?b.toUpperCase():'EN-US';}
 const ALT_TARGET=pickTarget(ALT_NAV);
-const ALT_UI=(()=>{const l=ALT_NAV,b=l.split('-')[0];if(b==='zh')return/hant|tw|hk|mo/.test(l)?'zht':'zhs';return['ko','en','ja','es','fr','de','pt','vi','th','id','ru','it'].includes(b)?b:'en';})();
-const ALT_LBL=(()=>{const b=ALT_NAV.split('-')[0];return({ko:'KR',en:'EN',ja:'JP',zh:/hant|tw|hk|mo/.test(ALT_NAV)?'TW':'CN'})[b]||b.toUpperCase();})();
+const ALT_UI=ROOM_ID?'ko':(()=>{const l=ALT_NAV,b=l.split('-')[0];if(b==='zh')return/hant|tw|hk|mo/.test(l)?'zht':'zhs';return['ko','en','ja','es','fr','de','pt','vi','th','id','ru','it'].includes(b)?b:'en';})();
+const ALT_LBL=ROOM_ID?'KR':(()=>{const b=ALT_NAV.split('-')[0];return({ko:'KR',en:'EN',ja:'JP',zh:/hant|tw|hk|mo/.test(ALT_NAV)?'TW':'CN'})[b]||b.toUpperCase();})();
 const UI_KEYS=['별 헤는 밤','색지를 골라 글을 시작하세요.','소리 켜기','소리 끄기','돌아가기','여기에 적으세요.','접기','삭제 비밀번호:','종이를 눌러 한 번씩 감아 접어요','다시 펼치기','보내기','지우기','확인','정말 지우기',
   '오늘의 주제: ','자유 주제','오늘','어제','그저께','그끄저께','의 주제: ','의 별 헤는 밤',
   '별을 떼어냈어요','별을 저장하지 못했어요','비밀번호가 맞지 않아요','비밀번호를 여러 번 틀려서 1시간 동안 잠겼어요','오늘 하늘이 가득 찼어요','잠시 후 다시 보내주세요','하늘을 불러오지 못했어요','지우지 못했어요','소리를 재생하지 못했어요',
@@ -500,7 +586,8 @@ UI_KEYS.push('공유하기','누군가 당신에게 종이별을 보냈어요','
   it:['Condividi','Qualcuno ti ha inviato una stella di carta','Link copiato','Tocca la stella per aprirla','Rispondo anch’io','Questa stella ha lasciato il cielo','Hai contato tutte le stelle di oggi','Hai contato tutte le stelle di questa notte']};
   for(const k in D)UI[k].push(...D[k]);}
 UI_KEYS.push("자정이 지났어요. 0시 13분 전에 보내면 어제 하늘에 붙어요");{const D={"en": ["It's past midnight. Send before 0:13 and it joins last night's sky"], "ja": ["0時を過ぎました。0時13分までに送ると昨日の空に加わります"], "zhs": ["已过午夜。在0:13之前发送，会留在昨天的夜空"], "zht": ["已過午夜。在0:13之前送出，會留在昨天的夜空"], "es": ["Ya pasó la medianoche. Si lo envías antes de las 0:13, se unirá al cielo de anoche"], "fr": ["Minuit est passé. Envoie avant 0 h 13 et il rejoindra le ciel d’hier soir"], "de": ["Es ist nach Mitternacht. Sendest du vor 0:13, landet er am Himmel von gestern Nacht"], "pt": ["Já passou da meia-noite. Envie antes de 0:13 e ela vai para o céu de ontem à noite"], "vi": ["Đã qua nửa đêm. Gửi trước 0:13 thì sao sẽ thuộc bầu trời đêm qua"], "th": ["เลยเที่ยงคืนแล้ว ถ้าส่งก่อน 0:13 จะไปอยู่บนท้องฟ้าของเมื่อคืน"], "id": ["Sudah lewat tengah malam. Kirim sebelum 0:13 agar masuk ke langit semalam"], "ru": ["Уже за полночь. Отправьте до 0:13 — и звезда попадёт на небо прошлой ночи"], "it": ["È passata la mezzanotte. Invia prima delle 0:13 e finirà nel cielo di ieri notte"]};for(const k in D)UI[k].push(...D[k]);}
-const TR=true;let LMODE=(()=>{try{const v=localStorage.getItem('byeol-lang2');if(v==='all'||v==='loc')return v;}catch{}return'loc';})();
+const LANG_KEY=ROOM_ID?'byeol-rlang:'+ROOM_ID:'byeol-lang2';
+const TR=!ROOM_ID;let LMODE=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(!v&&ROOM_ID)return window.__ROOM_LANG__==='en'?'all':'loc';if(v==='all'||v==='loc')return v;}catch{}return'loc';})();
 const curTarget=()=>LMODE==='all'?'EN-US':ALT_TARGET;const KO_VIEW=()=>LMODE==='loc'&&IS_KO;
 const UIT=s=>{const L=LMODE==='all'?'en':ALT_UI;if(L==='ko')return s;const a=UI[L];const i=UI_KEYS.indexOf(s);return a&&i>=0?a[i]:s;};
 // 날짜 단어 붙이기: 한국어 "어제의 주제: " / 다른 언어 "Yesterday's question: "
@@ -521,8 +608,8 @@ function sameLang(s){const b=curTarget().split('-')[0];if(!/\p{L}/u.test(s))retu
   return false;}
 const trKey=s=>curTarget()+'\u0001'+s;
 // force: ALL 모드에서도 번역 (오늘의 주제는 ALL에서 영어로)
-function trOf(s,force){if(!s||(LMODE==='all'&&!force))return s;if(sameLang(s))return s;const t=trCache.get(trKey(s));if(t!=null)return t;wantTr([s]);return s;}
-function wantTr(list){for(const s of list)if(s&&!trCache.has(trKey(s))&&!sameLang(s))trWant.add(String(s).slice(0,200));
+function trOf(s,force){if(!s||RM||(LMODE==='all'&&!force))return s;if(sameLang(s))return s;const t=trCache.get(trKey(s));if(t!=null)return t;wantTr([s]);return s;}
+function wantTr(list){if(RM)return;for(const s of list)if(s&&!trCache.has(trKey(s))&&!sameLang(s))trWant.add(String(s).slice(0,200));
   if(trWant.size&&!trTimer)trTimer=setTimeout(flushTr,40);}
 async function flushTr(){trTimer=0;const batch=[...trWant].slice(0,50);batch.forEach(s=>trWant.delete(s));if(!batch.length)return;
   const tg=curTarget(),K=s=>tg+'\u0001'+s;
@@ -572,7 +659,7 @@ const fmtDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'num
 const dayKey=(off=0)=>fmtDay(new Date(Date.now()+off*86400000));
 // 자정 직전에 쓰기 시작한 쪽지는 자정 뒤 잠깐(서버 15분, 화면은 여유 두고 13분)까지 전날 주제로 보냄
 const kstMin=()=>Math.floor(((Date.now()+9*3600e3)%86400000)/60000);
-function composeDay(){if(!work)return dayKey();if(work.day&&work.day!==dayKey()&&!(work.day===dayKey(-1)&&kstMin()<13))work.day=dayKey();return work.day||dayKey();}
+function composeDay(){if(!work||RM)return dayKey();if(work.day&&work.day!==dayKey()&&!(work.day===dayKey(-1)&&kstMin()<13))work.day=dayKey();return work.day||dayKey();}
 // 자정이 지났는데 아직 전날 주제로 쓰는 중이면 주제 아래에 알려 줌
 function setComposeTheme(){const el=$('theme');const d=composeDay();el.textContent=dayPrefix(d===dayKey()?0:1)+themeShow(d);
   if(d!==dayKey()){const n=document.createElement('small');n.className='midnote';n.textContent=UIT('자정이 지났어요. 0시 13분 전에 보내면 어제 하늘에 붙어요');el.append(n);}}
@@ -587,8 +674,9 @@ let base='landing',mode='idle',viewDay=null,work=null,reading=null,sending=null;
 const stars=new Map();let config={lines:[],themes:{}};
 let online=true,delMode=false;
 const toast=(s,ms=2200)=>{const t=$('toast');t.textContent=UIT(s);t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms);};
-const themeOf=k=>(config.themes&&config.themes[k])||'자유 주제';
-const themeShow=k=>(config.themes&&config.themes[k])?trOf(config.themes[k],true):UIT('자유 주제');
+const siteTitle=()=>RM?RM.name:UIT('별 헤는 밤');
+const themeOf=k=>RM?RM.theme:(config.themes&&config.themes[k])||'자유 주제';
+const themeShow=k=>RM?RM.theme:(config.themes&&config.themes[k])?trOf(config.themes[k],true):UIT('자유 주제');
 const DEFAULT_LINES=["오늘 밤 반짝이는 것들","멀리 있는 마음에게","말하지 못한 이야기","작은 종이에 담은 빛","잠들기 전의 기도","내일의 나에게","오래 기억하고 싶은 이름","창밖의 조용한 밤"];
 function layoutFan(){const f=$('fan');if(!f.children.length){COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='paper';b.style.setProperty('--c',c);b.setAttribute('aria-label','색지 '+(i+1));
     b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=()=>pickPaper(i);f.appendChild(b);});}
@@ -620,19 +708,19 @@ async function api(path,body){const r=await fetch(path,body?{method:'POST',heade
   let j=null;try{j=await r.json();}catch{}if(r.status===503&&j&&j.error==='storage_full')storageFull();if(!r.ok)throw Object.assign(new Error((j&&j.error)||'error'),{status:r.status,data:j});return j;}
 function normStar(it){const t=+it.t||0;return{key:it.day+':'+it.id,owner:MINE.has(it.id)?'me':'x',id:String(it.id),text:String(it.text||'').slice(0,100),
   color:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:COLORS[0],x:clamp01(+it.x),y:clamp01(+it.y),rot:+it.rot||0,tx:+it.tx||0,ty:+it.ty||0,t,day:String(it.day),...(it.hidden?{hidden:true,flag:String(it.flag||'')}:{})};}
-async function loadState(){loadState.at=Date.now();try{const j=await api('/api/state');const seen=new Set();
+async function loadState(){loadState.at=Date.now();if(RM){if(!RM.preview)return loadRoom();return;}try{const j=await api('/api/state');const seen=new Set();
     const now_=Date.now();for(const[k,t]of[...gone])if(now_-t>90000)gone.delete(k);
     for(const it of j.stars||[]){const st=normStar(it);if(gone.has(st.key))continue;seen.add(st.key);const old=stars.get(st.key);
       if(old){const keep={_dy:old._dy,_rot:old._rot,local:old.local};Object.assign(old,st,keep);}else stars.set(st.key,st);}
-    for(const it of MYH){const k=it.day+':'+it.id;if(gone.has(k))continue;seen.add(k);if(!stars.has(k)){const st=normStar(it);st.owner='me';st.myHidden=true;stars.set(k,st);}}
+    for(const it of MYH){if(it.room)continue;const k=it.day+':'+it.id;if(gone.has(k))continue;seen.add(k);if(!stars.has(k)){const st=normStar(it);st.owner='me';st.myHidden=true;stars.set(k,st);}}
     for(const k of[...stars.keys()])if(!seen.has(k)&&!stars.get(k).local)stars.delete(k);
     config={lines:Array.isArray(j.config&&j.config.lines)?j.config.lines:[],themes:(j.config&&j.config.themes)||{},pos:(j.config&&j.config.pos)||{}};
     TODAY_COUNT=Number(j.count)||0;FEATURED=(j.featured&&/^\d{4}-\d{2}-\d{2}$/.test(j.featured.day))?{day:j.featured.day,count:Number(j.featured.count)||0}:null;DONATE=(j.donate&&typeof j.donate.kakao==='string')?j.donate.kakao:'';DONATE_INT=(j.donate&&typeof j.donate.kofi==='string')?j.donate.kofi:'';updDonate();onConfig();updJar();if(base==='jar'&&!jarClosing)buildJar(false);prefetchTr();}catch(e){if(!loadState.warned){loadState.warned=1;toast('하늘을 불러오지 못했어요');}}}
 const wq={};function queue(key,fn){wq[key]=(wq[key]||Promise.resolve()).then(fn,fn);return wq[key];}
-async function saveStar(item,pin){try{const j=await api('/api/stars',{day:item.day,text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
+async function saveStar(item,pin){if(RM)return saveRoomStar(item,pin);try{const j=await api('/api/stars',{day:item.day,text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
     MINE.add(j.id);saveMine();if(j.hidden){MYH.push({...item,id:j.id,day:j.day,t:j.t});saveMYH();}
     if(j.care)setTimeout(()=>showCare(),2600);return j;}catch(e){toast(e.status===429?((e.data&&e.data.error)==='full'?'오늘 하늘이 가득 찼어요':'잠시 후 다시 보내주세요'):'별을 저장하지 못했어요');return null;}}
-async function deleteMine(st,pin){try{await api('/api/delete',{day:st.day,id:st.id,pin});MYH=MYH.filter(it=>!(it.id===st.id&&it.day===st.day));saveMYH();stars.delete(st.key);gone.set(st.key,Date.now());MINE.delete(st.id);saveMine();updJar();return true;}
+async function deleteMine(st,pin){try{if(RM&&RM.preview){}else if(RM)await api('/api/room/delete',{r:RM.id,id:st.id,pin});else await api('/api/delete',{day:st.day,id:st.id,pin});MYH=MYH.filter(it=>!(it.id===st.id&&it.day===st.day));saveMYH();stars.delete(st.key);gone.set(st.key,Date.now());MINE.delete(st.id);saveMine();updJar();return true;}
   catch(e){return e.status===403?'비밀번호가 맞지 않아요':e.status===429?'비밀번호를 여러 번 틀려서 1시간 동안 잠겼어요':'지우지 못했어요';}}
 async function adminCall(action,extra){return api('/api/admin',{password:adminPw,action,...(extra||{})});}
 async function freshConfig(){try{const j=await adminCall('getconfig');return j.config||{};}catch(e){return null;}}
@@ -654,12 +742,12 @@ function onConfig(){const lines=POEM_KO;
       if(x>0.3&&x<0.7&&y>0.4)continue;let d=9;for(const p of pts)d=Math.min(d,Math.hypot((p.x-x)*1.6,p.y-y));if(d>bd){bd=d;best={x,y};}}pts.push(best);});
   landingStars=lines.map((text,i)=>({i,key:'poem:'+i,kind:'poem',text,color:COLORS[[2,0,1,3,0,4,5][i%7]],ix:pts[i].x,iy:pts[i].y,x:pts[i].x,y:pts[i].y,rot:rnd()*1.2,tx:(rnd()-.5)*.5,ty:(rnd()-.5)*.5}));
   if(mode==='compose')setComposeTheme();if(base==='jar')buildJar(false);}
-loadState();setInterval(()=>{if(!document.hidden)loadState();},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(loadState.at||0)>120000)loadState();});
+if(!ROOM_ID)loadState();setInterval(()=>{if(!document.hidden)loadState();},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(loadState.at||0)>120000)loadState();});
 // 쓰는 도중 자정이 지나거나 유예 시간이 끝나면 바로 알림을 바꿈
 setInterval(()=>{if(mode==='compose'&&work&&work.day!==dayKey())setComposeTheme();},10000);
-(()=>{try{if(sessionStorage.getItem('byeol-hit'))return;sessionStorage.setItem('byeol-hit','1');}catch{}api('/api/hit',{lang:NAVL.split('-')[0],ref:/[?&]s=/.test(location.search)?'share':''}).catch(()=>{});})();
+(()=>{if(ROOM_ID)return;try{if(sessionStorage.getItem('byeol-hit'))return;sessionStorage.setItem('byeol-hit','1');}catch{}api('/api/hit',{lang:NAVL.split('-')[0],ref:/[?&]s=/.test(location.search)?'share':''}).catch(()=>{});})();
 // 번역 사용량 절약: 쪽지는 펼쳐 볼 때만 번역하고, 미리 번역하는 건 짧은 주제 몇 개뿐
-function prefetchTr(){if(!TR)return;const L=[];
+function prefetchTr(){if(!TR||RM)return;const L=[];
   for(let o=0;o<4;o++){const t=config.themes&&config.themes[dayKey(-o)];if(t)L.push(t);}wantTr(L);}
 function onTrArrive(){if(reading){const t=readText(reading.st);if(t!==reading.text){const G=geomOfText(t);const r=reading;
     const fr=(r.G.KE-r.P)/Math.max(1,r.G.KE-KS);r.G=G;r.P=Math.max(KS,G.KE-fr*(G.KE-KS));r.text=t;drawText(G,t);}}
@@ -686,7 +774,7 @@ function showSkyMsg(L){const m=$('careMsg');m.innerHTML='';
 function hideCare(){const c=$('careModal');if(c.classList.contains('hide'))return;c.classList.add('out');setTimeout(()=>{show('careModal',false);c.classList.remove('out');},900);}
 let DONATE='',DONATE_INT='';
 // 한국어 화면은 카카오페이, 그 밖의 화면(All·해외)은 Ko-fi. 링크가 없으면 버튼을 숨김
-function updDonate(){const url=KO_VIEW()?DONATE:DONATE_INT;const on=!!url&&base==='landing';const d=$('donateBtn');
+function updDonate(){const url=KO_VIEW()?DONATE:DONATE_INT;const on=!!url&&base==='landing'&&!RM;const d=$('donateBtn');
   d.textContent=UIT('후원하기');$('donateMsg').innerHTML='';$('donateMsg').append(UIT('보태주신 마음은 번역 기능 및 사이트 운영에 활용하겠습니다.'),document.createElement('br'),UIT('이 공간이 다양한 분들의 따뜻한 곳으로 남을 수 있도록요!'));
   $('donateGo').textContent=UIT('후원하러 가기');$('donateClose').textContent=UIT('닫기');
   if(on){$('donateGo').href=url;const r=$('madeBy').getBoundingClientRect();d.style.left=Math.round((r.right||62)+20)+'px';}show('donateBtn',on);}
@@ -706,7 +794,7 @@ const LAND_FMT={ko:[n=>`오늘 밤 별이 ${n}개 모였어요`,(h,m)=>h?`${h}�
   id:[n=>`Malam ini sudah terkumpul ${n} bintang`,(h,m)=>h?`${h} jam ${m} menit`:`${m} menit`,d=>`${d} lagi menuju langit malam berikutnya`],
   ru:[n=>`Сегодня ночью собралось звёзд: ${n}`,(h,m)=>h?`${h} ч ${m} мин`:`${m} мин`,d=>`До следующего ночного неба: ${d}`],
   it:[n=>`Stanotte si sono riunite ${n} stelle`,(h,m)=>h?`${h} h ${m} min`:`${m} min`,d=>`Mancano ${d} al prossimo cielo`]};
-function landLines(){const F=LAND_FMT[LMODE==='all'?'en':ALT_UI]||LAND_FMT.en;const L=[UIT('색지를 골라 글을 시작하세요.')];
+function landLines(){if(RM)return roomLines();const F=LAND_FMT[LMODE==='all'?'en':ALT_UI]||LAND_FMT.en;const L=[UIT('색지를 골라 글을 시작하세요.')];
   const n=Math.max(TODAY_COUNT,[...stars.values()].filter(s=>s.day===dayKey()).length);if(n>0)L.push(F[0](n));
   // 한국 시각 자정에 다음 밤하늘(새 주제)로 바뀜
   const now=Date.now(),kst=new Date(now+9*3600e3),mid=Date.UTC(kst.getUTCFullYear(),kst.getUTCMonth(),kst.getUTCDate()+1)-9*3600e3;
@@ -714,24 +802,24 @@ function landLines(){const F=LAND_FMT[LMODE==='all'?'en':ALT_UI]||LAND_FMT.en;co
 function landTick(adv){const p=$('landing').querySelector('p');const L=landLines();if(adv)landIdx=(landIdx+1)%L.length;if(landIdx>=L.length)landIdx=0;
   if(!adv){p.textContent=L[landIdx];return;}p.classList.add('swap');setTimeout(()=>{p.textContent=L[landIdx];p.classList.remove('swap');},450);}
 setInterval(()=>{if(base==='landing'&&!document.hidden)landTick(true);},4800);
-function applyUI(){document.title=UIT('별 헤는 밤');$('madeBy').textContent=UIT('만든 이');setTimeout(updDonate,0);const L=$('landing');L.querySelector('h1').textContent=UIT('별 헤는 밤');landTick(false);
-  $('hTitle').textContent=base==='day'?skyTitle(viewDay):UIT('별 헤는 밤');$('sndBtn').textContent=UIT(soundOn?'소리 끄기':'소리 켜기');$('backBtn').textContent=UIT('돌아가기');
+function applyUI(){document.title=RM&&!RM.preview?RM.name+' · '+UIT('별 헤는 밤'):UIT('별 헤는 밤');$('madeBy').textContent=UIT('만든 이');setTimeout(updDonate,0);const L=$('landing');L.querySelector('h1').textContent=siteTitle();landTick(false);roomUI();
+  $('hTitle').textContent=base==='day'?skyTitle(viewDay):siteTitle();$('sndBtn').textContent=UIT(soundOn?'소리 끄기':'소리 켜기');$('backBtn').textContent=UIT('돌아가기');
   inp.placeholder=UIT('여기에 적으세요.');$('foldLbl').textContent=UIT('접기');$('pinRow').firstChild.textContent=UIT('삭제 비밀번호:')+' ';$('rPinRow').firstChild.textContent=UIT('삭제 비밀번호:')+' ';
   $('rPinGo').textContent=UIT('확인');$('hint').textContent=UIT('종이를 눌러 한 번씩 감아 접어요');$('reopenBtn').textContent=UIT('다시 펼치기');$('sendBtn').textContent=UIT('보내기');
   $('rDel').textContent=UIT($('rDel').dataset.c?'정말 지우기':'지우기');$('jarBtn').setAttribute('aria-label',UIT('지난 별 보기'));
-  $('lgA').textContent='All';$('lgB').textContent=ALT_LBL;$('lgA').classList.toggle('on',LMODE==='all');$('lgB').classList.toggle('on',LMODE==='loc');
+  $('lgA').textContent=ROOM_ID?'EN':'All';$('lgB').textContent=ALT_LBL;$('lgA').classList.toggle('on',LMODE==='all');$('lgB').classList.toggle('on',LMODE==='loc');
   if(mode==='compose')setComposeTheme();if(base==='jar'&&!jarClosing)buildJar(false);}
 $('langBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('madeBy').addEventListener('pointerdown',e=>e.stopPropagation());$('donateBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('donateModal').addEventListener('pointerdown',e=>e.stopPropagation());
 $('donateBtn').onclick=()=>show('donateModal',true);$('careModal').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();hideCare();});$('donateClose').onclick=()=>show('donateModal',false);
 $('donateModal').onclick=e=>{if(e.target===$('donateModal'))show('donateModal',false);};$('donateGo').addEventListener('click',()=>setTimeout(()=>show('donateModal',false),300));$('rOrig').addEventListener('pointerdown',e=>e.stopPropagation());$('rShare').addEventListener('pointerdown',e=>e.stopPropagation());
-const canShare=st=>!!st&&st.kind!=='npc'&&st.kind!=='poem'&&!st.hidden&&!st.myHidden&&!String(st.key).startsWith('tmp:')&&/^[A-Za-z0-9]+$/.test(String(st.id||''));
+const canShare=st=>!RM&&!!st&&st.kind!=='npc'&&st.kind!=='poem'&&!st.hidden&&!st.myHidden&&!String(st.key).startsWith('tmp:')&&/^[A-Za-z0-9]+$/.test(String(st.id||''));
 async function shareStar(st){if(!canShare(st))return;const url=location.origin+location.pathname+'?s='+st.day+'.'+st.id;const text=UIT('누군가 당신에게 종이별을 보냈어요');
   if(navigator.share){try{await navigator.share({title:UIT('별 헤는 밤'),text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요');return;}catch{}
   try{const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('링크를 복사했어요');}catch{toast(url,5000);}}
 $('rShare').onclick=()=>{if(reading)shareStar(reading.st);};$('rFull').addEventListener('pointerdown',e=>e.stopPropagation());
 $('rOrig').onclick=()=>{if(!reading)return;reading.orig=!reading.orig;onTrArrive();};
-$('langBtn').onclick=()=>{LMODE=LMODE==='all'?'loc':'all';try{localStorage.setItem('byeol-lang2',LMODE);}catch{}if(reading)reading.orig=false;applyUI();prefetchTr();onTrArrive();};
+$('langBtn').onclick=()=>{LMODE=LMODE==='all'?'loc':'all';try{localStorage.setItem(LANG_KEY,LMODE);}catch{}if(reading)reading.orig=false;applyUI();prefetchTr();onTrArrive();};
 addEventListener('visibilitychange',()=>{if(!document.hidden)loadState();});
 /* =================== 하늘 =================== */
 const SKY={x0:0.04,x1:0.96,y0:0.09,y1:0.74};
@@ -857,9 +945,9 @@ let spread=null;
 function setBase(b,day,opt){if(reading)finishRead();const prev=base,prevDay=viewDay;base=b;if(b!=='gift'){if(gift&&/[?&]s=/.test(location.search)){try{history.replaceState(null,'',location.pathname);}catch{}}gift=null;['giftHint','giftTheme','giftCta'].forEach(id=>show(id,false));}spread=opt&&opt.spread||null;viewDay=day||null;
   show('landing',b==='landing');show('hTitle',b!=='landing');show('madeBy',b==='landing');updDonate();updJar();$('jarBtn').classList.toggle('tilt',b==='jar');
   show('backBtn',b==='day');$('fan').classList.toggle('away',b==='jar'||b==='day'||b==='gift');show('jarView',b==='jar');
-  $('hTitle').textContent=b==='day'?skyTitle(day):UIT('별 헤는 밤');prefetchTr();if(b==='jar')buildJar(prev==='day'?{gather:prevDay}:true);}
+  $('hTitle').textContent=b==='day'?skyTitle(day):siteTitle();prefetchTr();roomUI();if(b==='jar')buildJar(prev==='day'?{gather:prevDay}:true);}
 function hasPast(){for(const st of stars.values())for(let i=1;i<4;i++)if(st.day===dayKey(-i))return true;return false;}
-function updJar(){show('jarBtn',(base==='today'&&hasPast())||base==='jar');}
+function updJar(){show('jarBtn',!RM&&((base==='today'&&hasPast())||base==='jar'));}
 const dayOffset=k=>{for(let i=0;i<4;i++)if(dayKey(-i)===k)return i;return 0;};
 let jarClosing=null;
 let draft=null;
@@ -904,7 +992,7 @@ function buildJar(animate){const jv=$('jarView');jv.innerHTML='';jarCols=[];cons
   if(animate)jarT0=performance.now();}
 /* =================== 색지 고르기 & 쓰기 =================== */
 const inp=$('stripInput');
-function pickPaper(i){if(['fold','unfold','send','read'].includes(mode)||(work&&mode==='made'))return;
+function pickPaper(i){if(['fold','unfold','send','read'].includes(mode)||(work&&mode==='made'))return;if(!canWrite())return;
   if(base!=='today')setBase('today');selPaper(i);
   if(mode==='compose'){if(work.color===COLORS[i]){cancelCompose();return;}work.color=COLORS[i];return;}
   const G=geomOfText('');mode='compose';work={color:COLORS[i],P:KS,G,text:'',lastValid:'',day:dayKey()};drawText(G,'');inp.value='';$('pin').value='';syncSlots('pin');
@@ -916,13 +1004,20 @@ function onType(){if(mode!=='compose')return;let v=inp.value;if(v.length>100){v=
   work.lastValid=v;work.G=G;updFoldLbl();}
 inp.addEventListener('input',onType);inp.addEventListener('compositionend',onType);
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('pin').focus();}});
-$('pin').addEventListener('input',()=>{$('pin').value=$('pin').value.replace(/\D/g,'').slice(0,4);});
+$('pin').addEventListener('input',()=>{const a=roomAdminTyping();$('pin').value=a?$('pin').value.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4):$('pin').value.replace(/\D/g,'').slice(0,4);});
+// 밤하늘에서 띠지에 admin(또는 관리)을 쓰면 비밀번호 칸이 영문·숫자를 받고 글자를 그대로 보여줌
+const roomAdminTyping=()=>!!RM&&!RM.preview&&/^(admin|관리)$/i.test(inp.value.trim());
+function updPinKind(){const a=roomAdminTyping(),el=$('pin');const want=a?'text':'tel';if(el.type!==want){el.type=want;el.inputMode=a?'text':'numeric';el.setAttribute('autocapitalize','off');
+  if(!a)el.value=el.value.replace(/\D/g,'');syncSlots('pin');}$('pinRow').firstChild.textContent=(a?RT('관리자 비밀번호:','Admin password:'):UIT('삭제 비밀번호:'))+' ';}
+inp.addEventListener('input',updPinKind);
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('foldLbl').click();});
-function syncSlots(id){const el=$(id);const v=el.value;el.parentElement.querySelectorAll('i').forEach((d,i)=>{d.textContent=i<v.length?'•':'';d.classList.toggle('on',document.activeElement===el&&i===Math.min(v.length,3));});}
+function syncSlots(id){const el=$(id);const v=el.value;const plain=id==='pin'&&roomAdminTyping();el.parentElement.querySelectorAll('i').forEach((d,i)=>{d.textContent=i<v.length?(plain?v[i]:'•'):'';d.classList.toggle('on',document.activeElement===el&&i===Math.min(v.length,3));});}
 ['pin','rPin'].forEach(id=>['input','focus','blur'].forEach(ev=>$(id).addEventListener(ev,()=>syncSlots(id))));
 function shake(id){const el=$(id);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
 $('foldLbl').onclick=()=>{const t=inp.value.trim(),p=$('pin').value;if(!t)return;
-  if(t==='관리'&&/^\d{4}$/.test(p)){adminPw=p;adminCall('check').then(()=>{inp.value='';$('pin').value='';syncSlots('pin');onType();openAdmin();}).catch(e=>{adminPw=null;toast(e.status===429?'잠시 후 다시 시도해주세요':'관리자 비밀번호가 맞지 않아요');shake('pinRow');});return;}
+  if(roomAdminTyping()){if(!/^[a-z0-9]{4}$/.test(p)){shake('pinRow');$('pin').focus();return;}roomAdminLogin(p);return;}
+  if(RM&&RM.preview&&/^(admin|관리)$/i.test(t)){toast(RT('관리자 모드는 밤하늘을 연 뒤에 쓸 수 있어요','Admin mode works after the sky is opened'));return;}
+  if(!RM&&t==='관리'&&/^\d{4}$/.test(p)){adminPw=p;adminCall('check').then(()=>{inp.value='';$('pin').value='';syncSlots('pin');onType();openAdmin();}).catch(e=>{adminPw=null;toast(e.status===429?'잠시 후 다시 시도해주세요':'관리자 비밀번호가 맞지 않아요');shake('pinRow');});return;}
   if(!/^\d{4}$/.test(p)){shake('pinRow');$('pin').focus();return;}
   work.text=t;work.pin=p;work.G=geomOfText(t);drawText(work.G,t);inp.blur();$('pin').blur();
   ['stripInput','foldLbl','pinRow','theme'].forEach(id=>show(id,false));mode='fold';work.target=KS;setHint();};
@@ -933,9 +1028,9 @@ $('reopenBtn').onclick=()=>{show('madeBtns',false);mode='unfold';};
 $('sendBtn').onclick=()=>{show('madeBtns',false);const[x,y]=emptySpot();const fv=foldView();
   sending={from:[fv.cx,fv.cy],fromSize:2*R*fv.spx,x,y,t0:performance.now(),rot:-rzF(work.G),tx:(Math.random()-.5)*.5,ty:(Math.random()-.5)*.5};mode='send';};
 /* =================== 별 펼쳐 읽기 =================== */
-function origText(st){if(st.kind==='poem')return poemText(st);if(st.kind!=='npc')return st.text;const k=base==='day'?viewDay:dayKey();return(config.themes&&config.themes[k])||UIT('자유 주제');}
+function origText(st){if(st.kind==='poem')return poemText(st);if(st.kind!=='npc')return st.text;const k=base==='day'?viewDay:dayKey();return themeShow(k);}
 function readText(st){if(st.kind==='poem')return poemText(st);if(reading&&reading.st.key===st.key&&reading.orig)return origText(st);if(st.kind!=='npc')return trOf(st.text);const k=base==='day'?viewDay:dayKey();return themeShow(k);}
-function hasTr(st){if(LMODE==='all'&&st.kind!=='npc')return false;const o=origText(st);const t=trCache.get(trKey(o));return t!=null&&t!==o;}
+function hasTr(st){if(RM)return false;if(LMODE==='all'&&st.kind!=='npc')return false;const o=origText(st);const t=trCache.get(trKey(o));return t!=null&&t!==o;}
 function startRead(st){const text=readText(st);const G=geomOfText(text);mode='read';reading={st,G,f:0,P:G.KE,dir:1,text};drawText(G,text);hideReadLbls();}
 function readViews(r){const G=r.G;const[sx,sy]=toPx(r.st);const sz=sizeOf(r.st);
   const vB={spx:sz/(2*R),cx:sx,cy:sy};const dw=delW()+14;const spx=Math.max(Math.min(stripH()/WID,VW*0.9/G.bbKS.w,(VW-28-dw)/G.bbKS.w),stripH()*0.8/WID);
@@ -1341,6 +1436,151 @@ $('sndBtn').onclick=()=>{soundOn?soundOffNow():soundOnNow();};
 
 document.addEventListener('visibilitychange',()=>{if(!soundOn)return;if(document.hidden){if(actx)actx.suspend();if(!audioEl.paused)audioEl.pause();}
   else{if(actx)actx.resume().catch(()=>{});if(!asrc)audioEl.play().catch(()=>{});}});
+/* =================== 나만의 밤하늘 =================== */
+// 화면 글: 밤하늘 안에서는 KR/EN 버튼을 따르고, 메인(만들기 화면)에서는 한국어 화면이면 한국어, 아니면 영어
+const RT=(ko,en)=>(RM&&!RM.preview)?(LMODE==='all'?en:ko):(KO_VIEW()?ko:en);
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const md=k=>{if(!k)return'';const[,m,d]=k.split('-');return RT(`${+m}월 ${+d}일`,`${MONS[+m-1]} ${+d}`);};
+const ymd=k=>{if(!k)return'';const[y,m,d]=k.split('-');return RT(`${y}년 ${+m}월 ${+d}일`,`${MONS[+m-1]} ${+d}, ${y}`);};
+const addDay=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const ROOM_MAX=500,ROOM_DAYS=7,ROOM_KEEP=7;
+const roomUrl=id=>location.origin+'/n/'+id;
+const roomFull=()=>!!RM&&RM.count>=(RM.max||ROOM_MAX);
+const canWrite=()=>!RM||(RM.status==='open'&&!roomFull());
+let MYSKY=[];try{MYSKY=JSON.parse(localStorage.getItem('byeol-myskies')||'[]')||[];}catch{}
+const saveMySky=()=>{try{MYSKY=MYSKY.filter(x=>x&&x.until>=dayKey()).slice(-30);localStorage.setItem('byeol-myskies',JSON.stringify(MYSKY));}catch{}};
+function roomLines(){const R=RM;if(!R)return[];
+  if(R.status==='loading')return['…'];
+  if(R.status==='gone')return[RT('이 밤하늘은 사라졌거나 찾을 수 없어요.','This night sky has gone or can\'t be found.')];
+  if(R.status==='soon')return[RT(`${md(R.start)}에 열려요`,`Opens on ${md(R.start)}`),RT('오늘의 주제: ','Today\'s question: ')+R.theme];
+  if(R.status==='closed')return[RT('이 밤하늘은 닫혔어요','This night sky has closed'),RT(`${md(R.until)}까지 볼 수 있어요`,`You can look until ${md(R.until)}`)];
+  const L=[roomFull()?RT('이 밤하늘은 별로 가득 찼어요','This night sky is full of stars'):UIT('색지를 골라 글을 시작하세요.'),RT('오늘의 주제: ','Today\'s question: ')+R.theme];
+  const n=R.count||0;if(n>0)L.push(RT(`별이 ${n}개 모였어요`,`${n} ${n===1?'star has':'stars have'} gathered`));
+  if(!R.preview)L.push(RT(`${md(R.end)}까지 열려 있어요`,`Open until ${md(R.end)}`));return L;}
+// 화면 요소 켜고 끄기 (setBase·applyUI 때마다)
+function roomUI(){const L=base==='landing';
+  show('mkSky',!RM&&L);$('mkSky').textContent=RT('나만의 밤하늘 만들기','Make your own night sky');
+  const lookable=!!RM&&!RM.preview&&(RM.status==='closed'||(RM.status==='open'&&roomFull()));
+  show('seeSky',L&&lookable);$('seeSky').textContent=RT('별 보러 가기','See the stars');
+  show('goHome',!!RM&&!RM.preview&&L&&['gone','soon','closed'].includes(RM.status));$('goHome').textContent=RT('별 헤는 밤으로 가기','Go to Byeol Heneun Bam');
+  $('fan').classList.toggle('off',!canWrite()||(!!RM&&RM.status==='loading'));
+  show('pvBar',!!RM&&!!RM.preview);show('pvTag',!!RM&&!!RM.preview);
+  $('pvBack').textContent=RT('뒤로가기','Back');$('pvOpen').textContent=RT('밤하늘 열고 링크 공유하기','Open the sky & share the link');$('pvTag').textContent=RT('미리보기','Preview');}
+/* ---- 밤하늘 불러오기 ---- */
+async function loadRoom(){if(!RM||RM.preview)return;try{const j=await api('/api/room/state?r='+encodeURIComponent(RM.id));
+    Object.assign(RM,j.room);const today=dayKey();const seen=new Set();const now_=Date.now();for(const[k,t]of[...gone])if(now_-t>90000)gone.delete(k);
+    for(const it of j.stars||[]){const st=normStar({...it,day:today});if(gone.has(st.key))continue;seen.add(st.key);const old=stars.get(st.key);
+      if(old){const keep={_dy:old._dy,_rot:old._rot,local:old.local};Object.assign(old,st,keep);}else stars.set(st.key,st);}
+    for(const it of MYH){if(it.room!==RM.id)continue;const st=normStar({...it,day:today});if(gone.has(st.key))continue;seen.add(st.key);if(!stars.has(st.key)){st.owner='me';st.myHidden=true;stars.set(st.key,st);}}
+    for(const k of[...stars.keys()])if(!seen.has(k)&&!stars.get(k).local)stars.delete(k);
+    TODAY_COUNT=RM.count||0;}
+  catch(e){if(e.status===404){RM.status='gone';RM.name=UIT('별 헤는 밤');stars.clear();}}
+  applyUI();}
+async function saveRoomStar(item,pin){
+  if(RM.preview){RM.count=(RM.count||0)+1;const id='p'+Date.now().toString(36);MINE.add(id);return{id,day:item.day,t:Date.now()};}
+  try{const j=await api('/api/room/star',{r:RM.id,text:item.text,color:item.color,x:item.x,y:item.y,rot:item.rot,tx:item.tx,ty:item.ty,pin});
+    MINE.add(j.id);saveMine();RM.count=(RM.count||0)+1;if(j.hidden){MYH.push({...item,id:j.id,day:item.day,t:j.t,room:RM.id});saveMYH();}
+    if(j.care)setTimeout(()=>showCare(),2600);applyUI();return{...j,day:item.day};}
+  catch(e){const c=e.data&&e.data.error;
+    toast(c==='full'?RT('이 밤하늘은 별로 가득 찼어요','This night sky is full'):c==='closed'?RT('이 밤하늘은 닫혔어요','This night sky has closed'):c==='soon'?RT('아직 열리지 않은 밤하늘이에요','This sky hasn\'t opened yet'):e.status===429?'잠시 후 다시 보내주세요':'별을 저장하지 못했어요');
+    if(c==='full'||c==='closed')loadRoom();return null;}}
+/* ---- 링크 복사·공유 ---- */
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch{}
+  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok;}catch{return false;}}
+/* ---- 만들기 화면 ---- */
+const mkPreset={};
+function openMake(){if(mode==='compose')cancelCompose();if(mode!=='idle')return;
+  const T=(id,ko,en)=>{$(id).textContent=RT(ko,en);};
+  T('mkTitle','나만의 밤하늘 만들기','Make your own night sky');T('mkL1','밤하늘 이름:','Sky name:');T('mkL2','종이별 주제:','Question:');T('mkL3','운영 기간:','Open from:');
+  T('mkFrom','부터','from');T('mkTo','까지','until');T('mkL4','관리자 비밀번호:','Admin password:');T('mkL5','비밀번호 확인:','Confirm:');
+  T('mkCancel','돌아가기','Back');T('mkPreview','밤하늘 미리보기','Preview the sky');
+  $('mkName').placeholder=RT('별 헤는 밤','Counting Stars');$('mkTheme').placeholder=RT('자유 주제','Free topic');
+  const today=dayKey(),s=$('mkStart'),e=$('mkEnd');s.min=today;s.max=addDay(today,30);if(!s.value||s.value<today)s.value=today;mkDates();
+  $('mkErr').textContent='';renderMySkies();show('mkView',true);}
+function mkDates(){const s=$('mkStart'),e=$('mkEnd'),today=dayKey();if(s.value<today)s.value=today;
+  e.min=s.value;e.max=addDay(s.value,ROOM_DAYS-1);if(!e.value||e.value<e.min)e.value=addDay(s.value,ROOM_DAYS-1);if(e.value>e.max)e.value=e.max;
+  const until=addDay(e.value,ROOM_KEEP);
+  $('mkDateNote').innerHTML='';[RT('*최대 7일까지 운영할 수 있어요.','*A sky can stay open for up to 7 days.'),
+    RT(`*밤하늘은 마지막 날 기준 일주일 뒤인 ${ymd(until)}까지만 볼 수 있어요. 그 뒤엔 사라져요.`,`*It can be viewed until ${ymd(until)}, a week after the last day. Then it disappears.`),
+    RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요.','*Each sky holds up to 500 stars.')].forEach((t,i)=>{if(i)$('mkDateNote').append(document.createElement('br'));$('mkDateNote').append(t);});
+  $('mkPwNote').innerHTML='';[RT('*영문이나 숫자 4자리 (예: asdf, ab12)','*4 letters or numbers (e.g. asdf, ab12)'),
+    RT('*쪽지에 admin을 쓰고 비밀번호를 넣은 뒤 접기를 누르면 관리자 모드로 들어가 쪽지를 지우거나 주제를 바꿀 수 있어요.','*Write "admin" on a strip, enter this password and tap Fold to open admin mode, where you can delete notes or change the question.'),
+    RT('*비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.','*The password can\'t be recovered, so please remember it.')].forEach((t,i)=>{if(i)$('mkPwNote').append(document.createElement('br'));$('mkPwNote').append(t);});}
+$('mkStart').addEventListener('change',mkDates);$('mkEnd').addEventListener('change',mkDates);
+['mkPw','mkPw2'].forEach(id=>$(id).addEventListener('input',()=>{$(id).value=$(id).value.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);}));
+function renderMySkies(){saveMySky();const box=$('mySkies');box.innerHTML='';if(!MYSKY.length)return;
+  const h=document.createElement('div');h.className='sec';h.textContent=RT('내가 만든 밤하늘','Skies I made');box.append(h);
+  for(const x of MYSKY.slice().reverse()){const a=document.createElement('a');a.href='/n/'+x.id;a.textContent=x.name;const sm=document.createElement('small');
+    sm.textContent=RT(`${md(x.until)}까지`,`until ${md(x.until)}`);a.append(sm);box.append(a);}}
+function mkRead(){const name=$('mkName').value.trim()||$('mkName').placeholder,theme=$('mkTheme').value.trim()||$('mkTheme').placeholder;
+  const start=$('mkStart').value,end=$('mkEnd').value,pw=$('mkPw').value,pw2=$('mkPw2').value;
+  let err='';if(!start||!end||end<start)err=RT('운영 기간을 확인해 주세요','Please check the dates');
+  else if(!/^[a-z0-9]{4}$/.test(pw))err=RT('관리자 비밀번호를 영문·숫자 4자리로 정해 주세요','Set a 4-character admin password (letters or numbers)');
+  else if(pw!==pw2)err=RT('비밀번호 확인이 서로 달라요','The passwords don\'t match');
+  $('mkErr').textContent=err;return err?null:{name:name.slice(0,20),theme:theme.slice(0,40),start,end,pw,pw2,lang:KO_VIEW()?'ko':'en'};}
+$('mkCancel').onclick=()=>show('mkView',false);
+$('mkPreview').onclick=()=>{const c=mkRead();if(!c)return;Object.assign(mkPreset,c);show('mkView',false);enterPreview(c);};
+/* ---- 미리보기: 내 화면에서만 시험으로 접어 보고 저장하지 않음 ---- */
+let mainKeep=null;
+function enterPreview(c){if(reading)finishRead();if(mode==='compose')cancelCompose();
+  mainKeep={stars:new Map(stars),count:TODAY_COUNT};stars.clear();skyMem.clear();sep.clear();stir.clear();
+  RM={preview:true,name:c.name,theme:c.theme,start:c.start,end:c.end,until:addDay(c.end,ROOM_KEEP),status:'open',count:0,max:ROOM_MAX,lang:c.lang};TODAY_COUNT=0;
+  selPaper(-1);setBase('landing');applyUI();}
+function exitPreview(){if(!RM||!RM.preview)return;if(reading)finishRead();if(['compose'].includes(mode))cancelCompose();
+  for(const k of[...stars.keys()])MINE.delete(stars.get(k).id);
+  RM=null;stars.clear();skyMem.clear();sep.clear();stir.clear();if(mainKeep){for(const[k,v]of mainKeep.stars)stars.set(k,v);TODAY_COUNT=mainKeep.count;}mainKeep=null;
+  selPaper(-1);setBase('landing');applyUI();loadState();}
+$('pvBack').onclick=()=>{if(['fold','made','send'].includes(mode))return;exitPreview();openMake();};
+$('pvOpen').onclick=async()=>{if(['fold','made','send'].includes(mode))return;const b=$('pvOpen');if(b.disabled)return;b.disabled=true;
+  const c=mkPreset;try{const j=await api('/api/room/create',{name:c.name,theme:c.theme,start:c.start,end:c.end,pw:c.pw,pw2:c.pw2,lang:c.lang});
+    MYSKY.push({id:j.id,name:c.name,until:j.until});saveMySky();exitPreview();openShare(j.id,c.name,j.until);
+    ['mkName','mkTheme','mkPw','mkPw2'].forEach(id=>$(id).value='');}
+  catch(e){const k=e.data&&e.data.error;
+    toast(k==='blocked'?RT('이름이나 주제에 쓸 수 없는 말이 있어요','The name or question contains words that can\'t be used'):k==='slow_down'?RT('오늘은 밤하늘을 더 만들 수 없어요','You can\'t make more skies today'):k==='busy'?RT('오늘 만들 수 있는 밤하늘이 다 찼어요. 내일 다시 와 주세요','No more skies can be made today. Please come back tomorrow'):String(k||'').startsWith('date')?RT('운영 기간을 확인해 주세요','Please check the dates'):RT('밤하늘을 열지 못했어요','Couldn\'t open the sky'),3200);}
+  b.disabled=false;};
+/* ---- 열린 뒤: 링크 크게 + 복사 ---- */
+function openShare(id,name,until){const url=roomUrl(id);$('shTitle').textContent=RT('밤하늘이 열렸어요','Your night sky is open');
+  $('shSub').textContent=name;const a=$('shLink');a.textContent=url.replace(/^https?:\/\//,'');a.href=url;$('shGo').href=url;
+  $('shCopy').textContent=RT('링크 복사','Copy link');$('shShare').textContent=RT('공유하기','Share');show('shShare',!!navigator.share);
+  $('shGo').textContent=RT('내 밤하늘로 가기','Go to my sky');$('shClose').textContent=RT('닫기','Close');
+  $('shNote').textContent=RT(`${md(until)}까지 볼 수 있어요. 링크를 잃어버리면 다시 찾을 수 없으니 꼭 저장해 두세요.`,`Viewable until ${md(until)}. Save this link — it can't be found again if lost.`);
+  $('shCopy').onclick=async()=>toast(await copyText(url)?'링크를 복사했어요':url,3000);
+  $('shShare').onclick=async()=>{try{await navigator.share({title:name,url});}catch{}};show('shareView',true);}
+$('shClose').onclick=()=>show('shareView',false);
+/* ---- 밤하늘 관리자 ---- */
+let rAdminPw=null,rAdminStars=[];const rSel=new Set();
+async function roomAdminLogin(p){try{const j=await api('/api/room/admin',{r:RM.id,pw:p,action:'check'});rAdminPw=p;
+    inp.value='';$('pin').value='';cancelCompose();updPinKind();openRoomAdmin(j);}
+  catch(e){toast(e.status===403?RT('관리자 비밀번호가 맞지 않아요','Wrong admin password'):'잠시 후 다시 시도해주세요');shake('pinRow');}}
+function openRoomAdmin(j){Object.assign(RM,j.room);rAdminStars=j.stars||[];rSel.clear();const T=(id,ko,en)=>{$(id).textContent=RT(ko,en);};
+  T('raTitle','밤하늘 관리','Sky admin');T('raClose','닫기','Close');T('raLinkSec','링크','Link');T('raThemeSec','종이별 주제','Question');T('raListSec','쪽지','Notes');
+  T('raCopy','링크 복사','Copy link');T('raSaveTheme','바꾸기','Change');T('raSelAll','전체 선택','Select all');T('raDel','선택한 쪽지 지우기','Delete selected');
+  const info=$('raInfo');info.innerHTML='';const line=(a,b)=>{const d=document.createElement('div');d.append(a+' ');const x=document.createElement('b');x.textContent=b;d.append(x);info.append(d);};
+  line(RT('이름:','Name:'),RM.name);line(RT('운영 기간:','Open:'),`${md(RM.start)} ~ ${md(RM.end)}`);line(RT('볼 수 있는 날:','Viewable until:'),md(RM.until));
+  line(RT('붙은 별:','Stars:'),`${RM.count} / ${RM.max||ROOM_MAX}`);
+  const n=document.createElement('div');n.className='fnote';n.textContent=RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요. 500개가 차면 더는 쓸 수 없고, 쪽지를 지우면 그만큼 다시 쓸 수 있어요.','*Each sky holds up to 500 stars. When it\'s full no one can write; deleting notes frees up space.');info.append(n);
+  $('raLink').textContent=roomUrl(RM.id).replace(/^https?:\/\//,'');$('raTheme').value=RM.theme;$('raNote').textContent='';renderRoomAdmin();show('radmin',true);}
+function renderRoomAdmin(){const box=$('raList');box.innerHTML='';
+  if(!rAdminStars.length){const e=document.createElement('div');e.className='empty';e.textContent=RT('아직 쪽지가 없어요','No notes yet');box.append(e);return;}
+  for(const st of rAdminStars){const row=document.createElement('label');row.className='mrow';const cb=document.createElement('input');cb.type='checkbox';cb.checked=rSel.has(st.id);
+    cb.onchange=()=>{cb.checked?rSel.add(st.id):rSel.delete(st.id);};const dot=document.createElement('i');dot.style.background=st.color;
+    const tx=document.createElement('span');tx.className='tx';tx.textContent=st.text;row.append(cb,dot,tx);
+    if(st.hidden){const f=document.createElement('span');f.className='ftag';f.textContent=RT('자동 숨김','Auto-hidden');row.append(f);}
+    const tm=document.createElement('span');tm.className='tm';tm.textContent=st.t?new Date(st.t).toLocaleString(RT('ko-KR','en-US'),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}):'';row.append(tm);box.append(row);}}
+const roomAdminCall=(action,extra)=>api('/api/room/admin',{r:RM.id,pw:rAdminPw,action,...(extra||{})});
+$('raClose').onclick=()=>show('radmin',false);
+$('raCopy').onclick=async()=>{const u=roomUrl(RM.id);toast(await copyText(u)?'링크를 복사했어요':u,3000);};
+$('raSelAll').onclick=()=>{const all=rAdminStars.every(s=>rSel.has(s.id));rSel.clear();if(!all)rAdminStars.forEach(s=>rSel.add(s.id));renderRoomAdmin();};
+$('raDel').onclick=async()=>{if(!rSel.size)return;const b=$('raDel');if(!b.dataset.c){b.dataset.c='1';b.textContent=RT(`${rSel.size}개 정말 지우기`,`Really delete ${rSel.size}`);setTimeout(()=>{b.dataset.c='';b.textContent=RT('선택한 쪽지 지우기','Delete selected');},4000);return;}
+  b.dataset.c='';try{const ids=[...rSel];await roomAdminCall('delete',{ids});for(const id of ids){for(const[k,st]of stars)if(st.id===id){stars.delete(k);gone.set(k,Date.now());}}
+    const j=await roomAdminCall('check');openRoomAdmin(j);$('raNote').textContent=RT('지웠어요','Deleted');}catch(e){$('raNote').textContent=RT('지우지 못했어요','Couldn\'t delete');}};
+$('raSaveTheme').onclick=async()=>{const t=$('raTheme').value.trim();if(!t)return;try{const j=await roomAdminCall('theme',{theme:t});RM.theme=j.theme;applyUI();$('raNote').textContent=RT('주제를 바꿨어요','Question changed');}
+  catch(e){$('raNote').textContent=(e.data&&e.data.error)==='blocked'?RT('쓸 수 없는 말이 있어요','That contains words that can\'t be used'):RT('바꾸지 못했어요','Couldn\'t change it');}};
+['mkView','shareView','radmin','pvBar','mkSky','seeSky','goHome'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
+$('mkSky').onclick=()=>openMake();
+$('seeSky').onclick=()=>{if(mode==='idle')setBase('today');};
+addEventListener('keydown',e=>{if(e.key==='Escape')['mkView','shareView','radmin'].forEach(id=>show(id,false));});
+if(ROOM_ID){RM={id:ROOM_ID,name:'',theme:'',status:'loading',count:0,max:ROOM_MAX};loadRoom();}
 resize();setBase('landing');requestAnimationFrame(frame);
 const refont=()=>{geomCache.clear();if(gift&&gift.G){const fr=(gift.G.KE-gift.P)/Math.max(1,gift.G.KE-KS);gift.G=geomOfText(gift.text);gift.P=gift.G.KE-fr*(gift.G.KE-KS);gift.target=gift.P<=KS+0.001?KS:Math.max(KS,Math.round(gift.target));drawText(gift.G,gift.text);}if(reading)drawText(reading.G=geomOfText(readText(reading.st)),readText(reading.st));
   else if(work){work.G=geomOfText(mode==='compose'?inp.value:work.text);if(mode!=='compose')drawText(work.G,work.text);}};

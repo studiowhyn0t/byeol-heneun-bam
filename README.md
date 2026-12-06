@@ -1,89 +1,50 @@
-# 별 헤는 밤 — 배포 안내
+# 별 헤는 밤 — 배포 안내 (Cloudflare)
 
-누구나 접속해서 종이별을 띄울 수 있는 버전이에요.
-Vercel(무료)과 Upstash Redis(무료 저장소)를 사용해요.
+누구나 접속해서 종이별을 띄울 수 있는 사이트예요.
+Cloudflare Pages(무료)와 Cloudflare D1(무료 데이터베이스)을 사용해요.
 
 ## 폴더 구성
 
-- `index.html`: 화면 전체
-- `fonts/gyuri.ttf`: 나눔손글씨 규리의 일기 원본 (페이지에서는 안 씀)
-- `fonts/gyuri-a.woff`: 자주 쓰는 글자(완성형 한글 2,350자·영문·기호)만 담은 폰트, 처음에 이것만 받음
-- `fonts/gyuri-b.woff`: 나머지 드문 한글, 그 글자가 화면에 나올 때만 받음
-- `sound/musicbox_loop.mp3`: 배경 음악 (오른쪽 위 '소리 켜기'로 재생)
-- `api/`: 서버 기능 (별 저장, 비밀번호 확인, 관리자 기능)
-- `vercel.json`, `package.json`: Vercel 설정
+- `public/index.html`: 화면 전체 (메인 하늘 + 나만의 밤하늘)
+- `public/fonts`, `public/sound`: 글꼴과 배경 음악
+- `public/_headers`: 보안·캐시 설정
+- `functions/api/`: 서버 기능 (별 저장, 비밀번호 확인, 관리자 기능, 번역)
+- `functions/api/room/`: 나만의 밤하늘 (만들기, 별 붙이기, 지우기, 관리자)
+- `functions/n/[id].js`: 밤하늘 주소(/n/아이디). 링크 미리보기에 밤하늘 이름이 뜨게 함
+- `lib/`: 서버 공통 도구
+- `wrangler.toml`: Cloudflare 설정 (D1 연결)
+- `tools/`: 로컬 시험 서버(`node tools/dev.mjs`), 예전 Upstash 백업을 D1으로 옮기는 변환기
 
-## 1. GitHub에 올리기
+## Cloudflare에 연결하기
 
-1. github.com에 로그인한 뒤 오른쪽 위 **+** 버튼을 누르고 **New repository**를 고르세요.
-2. 이름은 `byeol-heneun-bam`처럼 아무거나 정하고 **Create repository**를 누르세요.
-3. 만든 저장소 화면에서 **uploading an existing file**을 누르세요.
-4. 이 폴더 안의 파일과 폴더(`index.html`, `fonts`, `sound`, `api`, `package.json`, `vercel.json`, `README.md`)를 전부 끌어다 놓으세요.
-5. **Commit changes**를 누르세요.
+1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git**
+2. 이 저장소를 고르고, Production branch는 `cloudflare`(이사 끝난 뒤엔 `main`), Build command는 비우고, Build output directory는 `public`
+3. D1 연결은 `wrangler.toml`에 들어 있어요 (데이터베이스 이름 `byeol-heneun-bam`)
+4. **Settings → Variables and Secrets**에 아래를 넣으세요 (Secret으로)
+   - `ADMIN_PASSWORD`: 관리자 비밀번호 숫자 4자리
+   - `DEEPL_API_KEY`: 번역 키 (선택)
+   - `DONATE_KAKAO_URL`, `DONATE_KOFI_URL`: 후원 링크 (선택)
+   - `PIN_SALT`는 넣지 마세요. 예전 사이트도 기본값을 썼기 때문에, 바꾸면 기존 별의 지우기 비밀번호가 맞지 않게 돼요.
+5. **Custom domains**에서 `starry-bam.com`을 연결하세요.
 
-## 2. Vercel에 연결하기
+## 나만의 밤하늘
 
-1. vercel.com에 GitHub 계정으로 가입하거나 로그인하세요.
-2. **Add New… → Project**를 누르고, 방금 만든 저장소 옆의 **Import**를 누르세요.
-3. Framework Preset은 **Other** 그대로 두고 **Deploy**를 누르세요.
-   첫 배포는 아직 저장소가 없어서 화면만 뜨고 별은 저장되지 않아요. 정상이에요.
-
-## 3. 저장소(Upstash Redis) 붙이기
-
-1. Vercel 프로젝트 화면 위쪽의 **Storage** 탭을 누르세요.
-2. **Create Database**를 누르고 **Upstash for Redis**(무료 플랜)를 고른 뒤 만드세요.
-3. 이 프로젝트에 연결(Connect)하세요.
-   `KV_REST_API_URL`, `KV_REST_API_TOKEN` 환경변수가 자동으로 생겨요.
-
-## 4. 관리자 비밀번호 정하기
-
-1. 프로젝트 **Settings → Environment Variables**로 가세요.
-2. 아래 두 개를 추가하세요.
-   - `ADMIN_PASSWORD`: 관리자 비밀번호. 띠지 비밀번호 칸과 같은 숫자 4자리로 정해야 해요.
-   - `PIN_SALT`: 아무 긴 문자열 (선택, 예: `my-secret-star-2026`)
-3. **Deployments** 탭에서 가장 최근 배포의 **⋯ → Redeploy**를 누르세요.
-
-## 5. 내 설정 넣기
-
-1. 배포된 주소(예: `byeol-heneun-bam.vercel.app`)를 여세요.
-2. 색지를 하나 고르고 띠지에 `관리`를 쓰세요.
-3. 비밀번호 칸에 `ADMIN_PASSWORD` 숫자를 넣고 **접기**를 누르세요.
-4. 관리자 화면에서 아래를 넣고 **저장**하세요.
-   - **첫 화면 별에 넣을 문구**: 지금 Claude 페이지의 관리자 화면에 있는 일곱 줄을 그대로 복사해 붙여넣으세요.
-   - **날짜별 오늘의 주제**
-5. 북두칠성 기본 배치는 코드에 들어 있어서 따로 할 일이 없어요.
-   필요하면 **첫 화면 별 위치 정하기**로 배치를 바꿀 수 있어요.
-   - PC에서 저장한 배치는 휴대폰에서도 같은 모양으로 줄어들어 보여요.
-   - 휴대폰에서 따로 저장하면 휴대폰은 그 배치를 따로 써요.
-
-## 6. 쪽지 번역 켜기 (선택)
-왼쪽 아래 지구본을 누르면 화면 문구가 방문자의 언어로 바뀌어요. 쪽지와 오늘의 주제까지 번역하려면 DeepL 키가 필요해요.
-1. https://www.deepl.com/pro-api 에서 무료 **API Developer** 계정을 만드세요.
-2. 계정 화면의 **API Keys**에서 키를 복사하세요. 무료 키는 끝이 `:fx`예요.
-3. Vercel 프로젝트 → **Settings → Environment Variables**에 `DEEPL_API_KEY` 이름으로 붙여 넣고 저장하세요.
-4. **Deployments**에서 최신 배포의 **⋯ → Redeploy**를 누르세요.
-- 같은 문장은 언어별로 한 번만 번역해서 저장해요.
-- 번역 글자 수 제한은 기본으로 없어요. 한 달 상한을 걸고 싶으면 `TRANSLATE_MONTHLY_CHARS`에 숫자를 넣으세요. 이번 달 사용량은 관리자 통계 탭에서 볼 수 있어요.
-- 쪽지는 누군가 펼쳐 볼 때만 번역해요.
-- 키가 없거나 한도를 넘으면 쪽지는 원문 그대로 보여요.
-
-## 7. 카카오페이 후원 버튼 (선택)
-카카오페이 앱 → 송금 → **송금코드**(또는 '링크로 받기')에서 `https://qr.kakaopay.com/…` 주소를 복사하세요.
-Vercel 환경변수에 `DONATE_KAKAO_URL` 이름으로 넣고 Redeploy 하면, 한국어(KR) 화면 첫 화면 왼쪽 위 '만든 이' 옆에 작은 '후원하기'가 생겨요. 지우면 버튼도 사라져요.
-
-## 8. 해외 후원 버튼 Ko-fi (선택)
-ko-fi.com 에서 페이지를 만들고 주소(`https://ko-fi.com/아이디`)를 Vercel 환경변수 `DONATE_KOFI_URL`에 넣은 뒤 Redeploy 하세요.
-한국어(KR) 화면이 아닌 화면(All, 해외 언어)의 첫 화면 '만든 이' 옆에 '후원하기'가 생겨요. 넣기 전에는 보이지 않아요.
+- 첫 화면의 '나만의 밤하늘 만들기' → 이름·주제·기간(최대 7일)·관리자 비밀번호(영문·숫자 4자리)
+- 미리보기에서 시험으로 접어 볼 수 있고(저장 안 됨), '밤하늘 열고 링크 공유하기'를 누르면 열려요
+- 밤하늘 하나에 별은 최대 500개, 끝난 날로부터 7일 뒤 자동으로 사라져요
+- 밤하늘 화면은 KR/EN만 고를 수 있고 쪽지 번역은 없어요
+- 띠지에 `admin`을 쓰고 관리자 비밀번호를 넣은 뒤 접기 → 쪽지 지우기·주제 바꾸기
+- 한 접속지에서 하루 5개, 사이트 전체 하루 300개까지 만들 수 있어요
 
 ## 알아두면 좋은 점
 
-- **관리자 비밀번호 보안**: 관리자 비밀번호는 서버(Vercel 환경변수)에만 있어요. 페이지 코드를 열어봐도 보이지 않아요.
+- **관리자 비밀번호 보안**: 관리자 비밀번호는 서버(Cloudflare 환경변수)에만 있어요. 페이지 코드를 열어봐도 보이지 않아요.
   - 한 접속지에서 8번 틀리면 30분 동안 막혀요.
   - 사이트 전체에서 1시간에 40번 틀리면 1시간 동안 모든 관리자 로그인이 막혀요.
 - **별 지우기**: 별을 지울 때 쓰는 4자리 비밀번호도 서버에서만 확인해요. 별을 붙인 기기의 브라우저에서만 '지우기' 버튼이 보여요. 별 하나당 비밀번호를 5번 틀리면 그 별은 1시간 동안 지울 수 없어요.
 - **도배 방지**:
   - 한 접속지(IP)에서 1분에 6개, 하루 60개까지 별을 붙일 수 있어요.
   - 사이트 전체로는 하루 3000개까지예요.
-- **보안 헤더**: `vercel.json`에 다른 사이트 안에 몰래 끼워 넣기 방지, 외부 스크립트 차단 같은 보안 설정이 들어 있어요.
+- **보안 헤더**: `public/_headers`에 다른 사이트 안에 몰래 끼워 넣기 방지, 외부 스크립트 차단 같은 보안 설정이 들어 있어요.
 - **주제 날짜 기준**: '오늘'은 한국 시간 기준이에요.
 - **새로고침 주기**: 하늘은 20초마다, 그리고 탭으로 돌아올 때마다 새로고침돼요.
