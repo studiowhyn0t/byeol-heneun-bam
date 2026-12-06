@@ -1,6 +1,5 @@
-import { pinHash, clientIp, allow, json, fail, body, moderate, starId, num } from '../../../lib/core.js';
+import { TEXT_MAX, pinHash, clientIp, allow, json, fail, body, moderate, starId, num } from '../../../lib/core.js';
 import { loadRoom, roomStatus, roomCount, ROOM_MAX_STARS } from '../../../lib/room.js';
-import { TEXT_MAX } from '../stars.js';
 
 // 밤하늘에 종이별 붙이기
 export async function onRequestPost(ctx) {

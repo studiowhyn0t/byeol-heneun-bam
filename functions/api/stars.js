@@ -1,6 +1,4 @@
-import { kstDay, kstMinutes, pinHash, clientIp, allow, json, fail, body, moderate, getConfig, starId, num, maybeCleanup } from '../../lib/core.js';
-
-export const TEXT_MAX = 100;
+import { TEXT_MAX, kstDay, kstMinutes, pinHash, clientIp, allow, json, fail, body, moderate, getConfig, starId, num, maybeCleanup } from '../../lib/core.js';
 
 // 새 종이별 붙이기 (메인 하늘)
 export async function onRequestPost(ctx) {
