@@ -204,6 +204,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
   </section>
   <section class="apane hide" data-p="stats">
     <div id="aStats" class="stats"></div>
+    <div class="acts" style="margin-top:14px"><button id="aBackup">전체 백업 받기</button></div>
+    <div class="note" id="aBackupNote"></div>
   </section>
   <div class="note" id="aNote"></div>
 </div></div>
@@ -1050,6 +1052,14 @@ function renderTop(list){const box=$('aTop');box.innerHTML='';$('aTopDay').textC
 /* ---- 방문 통계 ---- */
 const LANG_NAME={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어',es:'스페인어',fr:'프랑스어',de:'독일어',pt:'포르투갈어',vi:'베트남어',th:'태국어',id:'인도네시아어',ru:'러시아어',it:'이탈리아어',etc:'기타'};
 const SRC_NAME={share:'공유 링크',instagram:'인스타그램',threads:'스레드',kakao:'카카오톡',facebook:'페이스북',mobile_web:'모바일 브라우저',desktop_web:'PC 브라우저'};
+$('aBackup').onclick=async()=>{const btn=$('aBackup'),note=$('aBackupNote');if(btn.disabled)return;btn.disabled=true;
+  const all=[];let cur='0',n=0;
+  try{do{const j=await adminCall('backup',{cursor:cur});all.push(...(j.items||[]));cur=String(j.next||'0');n++;note.textContent='백업 받는 중… '+all.length+'개';}while(cur!=='0'&&n<2000);
+    const blob=new Blob([JSON.stringify({site:'byeol-heneun-bam',at:new Date().toISOString(),items:all})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='byeol-heneun-bam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+    note.textContent='백업 완료: '+all.length+'개 항목을 파일로 받았어요.';}
+  catch(e){note.textContent='백업 중 문제가 생겼어요. 다시 눌러 주세요.';}
+  btn.disabled=false;};
 async function loadStats(){const box=$('aStats');box.innerHTML='<div class="sub">불러오는 중…</div>';
   try{const j=await adminCall('stats');const rows=j.rows||[];const sum=(f)=>rows.reduce((a,r)=>a+f(r),0);
     const agg=(key)=>{const o={};rows.forEach(r=>{for(const[k,v]of Object.entries(r[key]||{}))o[k]=(o[k]||0)+v;});return Object.entries(o).sort((a,b)=>b[1]-a[1]);};

@@ -94,6 +94,28 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, changed: sets.length });
     }
 
+    if (b.action === 'backup') {
+      // 이사용 전체 백업: 저장소의 모든 키를 조금씩 나눠 돌려줌 (cursor로 이어 받기)
+      // 요청 제한(rl:)과 다시 만들 수 있는 목록(r:, rb:)은 뺌. 방문자 수(uv:)는 숫자로 바꿔 담음.
+      const cursor = String(b.cursor || '0');
+      const [next, keys] = await redis('SCAN', cursor, 'COUNT', '300');
+      const list = (keys || []).filter(k => !/^(rl|r|rb):/.test(k));
+      const types = list.length ? await pipeline(list.map(k => ['TYPE', k])) : [];
+      const cmds = list.map((k, i) => {
+        if (/^uv:/.test(k)) return ['PFCOUNT', k];
+        const t = types[i];
+        if (t === 'hash') return ['HGETALL', k];
+        if (t === 'set') return ['SMEMBERS', k];
+        if (t === 'list') return ['LRANGE', k, '0', '-1'];
+        if (t === 'zset') return ['ZRANGE', k, '0', '-1', 'WITHSCORES'];
+        return ['GET', k];
+      });
+      const vals = cmds.length ? await pipeline(cmds) : [];
+      const ttls = list.length ? await pipeline(list.map(k => ['TTL', k])) : [];
+      const items = list.map((k, i) => ({ k, type: /^uv:/.test(k) ? 'count' : types[i], v: vals[i], ttl: Number(ttls[i]) }));
+      return send(res, 200, { next: String(next), items });
+    }
+
     if (b.action === 'delete') {
       const items = Array.isArray(b.items) ? b.items.slice(0, 500) : [];
       const cmds = items.filter(it => isDay(it.day) && it.id).map(it => ['HDEL', 'd:' + it.day, String(it.id)]);
