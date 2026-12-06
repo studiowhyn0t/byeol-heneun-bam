@@ -94,6 +94,19 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, changed: sets.length });
     }
 
+    if (b.action === 'backupRecent') {
+      // 이사 마무리용 가벼운 백업: 최근 며칠의 별과 그날 통계, 설정만 (저장소 명령 몇십 번)
+      const n = Math.min(7, Math.max(1, Number(b.days) || 2));
+      const days = Array.from({ length: n }, (_, i) => kstDay(-i));
+      const keys = ['config', 'trm:' + new Date().toISOString().slice(0, 7)];
+      for (const d of days) keys.push('d:' + d, 'pv:' + d, 'lang:' + d, 'src:' + d, 'uv:' + d);
+      const cmds = keys.map(k => /^uv:/.test(k) ? ['PFCOUNT', k] : /^(d|lang|src):/.test(k) ? ['HGETALL', k] : ['GET', k]);
+      const vals = await pipeline(cmds);
+      const items = keys.map((k, i) => ({ k, type: /^uv:/.test(k) ? 'count' : /^(d|lang|src):/.test(k) ? 'hash' : 'string', v: vals[i], ttl: -1 }))
+        .filter(it => it.v !== null && !(Array.isArray(it.v) && !it.v.length));
+      return send(res, 200, { next: '0', items, days });
+    }
+
     if (b.action === 'backup') {
       // 이사용 전체 백업: 저장소의 모든 키를 조금씩 나눠 돌려줌 (cursor로 이어 받기)
       // 요청 제한(rl:)과 다시 만들 수 있는 목록(r:, rb:)은 뺌. 방문자 수(uv:)는 숫자로 바꿔 담음.

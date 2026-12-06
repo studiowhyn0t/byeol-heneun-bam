@@ -204,7 +204,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
   </section>
   <section class="apane hide" data-p="stats">
     <div id="aStats" class="stats"></div>
-    <div class="acts" style="margin-top:14px"><button id="aBackup">전체 백업 받기</button></div>
+    <div class="acts" style="margin-top:14px"><button id="aBackup">전체 백업 받기</button><button id="aBackupRecent">최근 별만 백업 (오늘·어제)</button></div>
     <div class="note" id="aBackupNote"></div>
   </section>
   <div class="note" id="aNote"></div>
@@ -1058,6 +1058,13 @@ $('aBackup').onclick=async()=>{const btn=$('aBackup'),note=$('aBackupNote');if(b
     const blob=new Blob([JSON.stringify({site:'byeol-heneun-bam',at:new Date().toISOString(),items:all})],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='byeol-heneun-bam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
     note.textContent='백업 완료: '+all.length+'개 항목을 파일로 받았어요.';}
+  catch(e){note.textContent='백업 중 문제가 생겼어요. 다시 눌러 주세요.';}
+  btn.disabled=false;};
+$('aBackupRecent').onclick=async()=>{const btn=$('aBackupRecent'),note=$('aBackupNote');if(btn.disabled)return;btn.disabled=true;
+  try{const j=await adminCall('backupRecent',{days:2});const n=(j.items||[]).filter(it=>/^d:/.test(it.k)).reduce((a,it)=>a+(it.v||[]).length/2,0);
+    const blob=new Blob([JSON.stringify({site:'byeol-heneun-bam',recent:true,at:new Date().toISOString(),items:j.items||[]})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='byeol-heneun-bam-recent-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
+    note.textContent='최근 백업 완료: 별 '+n+'개 ('+(j.days||[]).join(', ')+')';}
   catch(e){note.textContent='백업 중 문제가 생겼어요. 다시 눌러 주세요.';}
   btn.disabled=false;};
 async function loadStats(){const box=$('aStats');box.innerHTML='<div class="sub">불러오는 중…</div>';
