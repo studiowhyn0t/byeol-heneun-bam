@@ -185,6 +185,11 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .shareMsg h2{margin-bottom:4px}
 .shareMsg p{margin:6px 0;color:rgba(255,255,255,.6);font-size:19px}
 .panel a{color:inherit}
+.panel .agree{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border:1.5px solid rgba(255,236,170,.55);border-radius:10px;background:rgba(255,236,170,.07);color:#fff;font-size:20px;line-height:1.5;word-break:keep-all;cursor:pointer}
+.panel .agree input{flex:none;width:22px;height:22px;min-width:0;margin-top:3px;accent-color:#ffe9a8;cursor:pointer}
+.panel .agree b{font-weight:400;color:#ffe9a8}
+.panel .agree.need{animation:agreeNeed .5s}
+@keyframes agreeNeed{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(max-width:560px){.panel .frow{gap:4px 10px}.panel .frow>label{width:100%;text-align:left;font-size:20px;color:rgba(255,255,255,.7)}.panel .fnote{margin-left:0}.panel input{min-width:0}.panel .pbox{font-size:21px}}
 #pvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:30px;font-size:23px;white-space:nowrap}
 #pvBar button{text-decoration:underline;text-underline-offset:5px}
@@ -268,6 +273,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
   <div class="frow"><label for="mkPw" id="mkL4">관리자 비밀번호:</label><input id="mkPw" class="pw" maxlength="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></div>
   <div class="frow"><label for="mkPw2" id="mkL5">비밀번호 확인:</label><input id="mkPw2" class="pw" maxlength="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></div>
   <div class="fnote" id="mkPwNote"></div>
+  <label class="agree" id="mkAg1"><input type="checkbox" id="mkOk1"><span id="mkAg1T"></span></label>
+  <label class="agree" id="mkAg2"><input type="checkbox" id="mkOk2"><span id="mkAg2T"></span></label>
   <div class="ferr" id="mkErr"></div>
   <div class="facts"><button id="mkCancel">돌아가기</button><button id="mkPreview" class="main">밤하늘 미리보기</button></div>
   <div class="mys" id="mySkies"></div>
@@ -1512,11 +1519,14 @@ function mkDates(){const s=$('mkStart'),e=$('mkEnd'),today=dayInTz(MY_TZ);if(s.v
   e.min=s.value;e.max=addDay(s.value,ROOM_DAYS-1);if(!e.value||e.value<e.min)e.value=addDay(s.value,ROOM_DAYS-1);if(e.value>e.max)e.value=e.max;
   const until=addDay(e.value,ROOM_KEEP);
   $('mkDateNote').innerHTML='';[RT('*최대 7일까지 운영할 수 있어요.','*A sky can stay open for up to 7 days.'),
-    RT(`*밤하늘은 마지막 날 기준 일주일 뒤인 ${ymd(until)}까지만 볼 수 있어요. 그 뒤엔 사라져요.`,`*It can be viewed until ${ymd(until)}, a week after the last day. Then it disappears.`),
     RT('*밤하늘 하나에 별은 최대 500개까지 붙일 수 있어요.','*Each sky holds up to 500 stars.'),
     RT(`*날짜는 지금 계신 곳(${tzPlace(MY_TZ)}) 시간 기준이에요. 다른 나라 친구에게는 날짜 옆에 어디 기준인지 함께 보여요.`,`*Dates follow your local time (${tzPlace(MY_TZ)}). Friends elsewhere will see which time zone the dates follow.`)].forEach((t,i)=>{if(i)$('mkDateNote').append(document.createElement('br'));$('mkDateNote').append(t);});
+  const a2=$('mkAg2T'),prevU=a2.dataset.u;a2.dataset.u=until;a2.innerHTML='';const bu=document.createElement('b');bu.textContent=ymd(until);
+  a2.append(RT('이 밤하늘은 마지막 날로부터 일주일 뒤인 ','This sky can be viewed only until '),bu,RT('까지만 볼 수 있어요. 그 뒤엔 쪽지와 함께 사라지고 되살릴 수 없어요.',' (a week after the last day). After that it disappears with all its notes and can\'t be restored.'));
+  if(prevU&&prevU!==until)$('mkOk2').checked=false;
+  const a1=$('mkAg1T');a1.innerHTML='';const ba=document.createElement('b');ba.textContent='admin';
+  a1.append(RT('관리자 모드: 띠지에 ','Admin mode: write '),ba,RT('을 쓰고 관리자 비밀번호를 넣은 뒤 접기를 누르면 들어가요. 거기서 쪽지를 지우거나 주제를 바꿀 수 있어요.',' on a strip, enter the admin password and tap Fold. There you can delete notes or change the question.'));
   $('mkPwNote').innerHTML='';[RT('*영문이나 숫자 4자리 (예: asdf, ab12)','*4 letters or numbers (e.g. asdf, ab12)'),
-    RT('*쪽지에 admin을 쓰고 비밀번호를 넣은 뒤 접기를 누르면 관리자 모드로 들어가 쪽지를 지우거나 주제를 바꿀 수 있어요.','*Write "admin" on a strip, enter this password and tap Fold to open admin mode, where you can delete notes or change the question.'),
     RT('*비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.','*The password can\'t be recovered, so please remember it.')].forEach((t,i)=>{if(i)$('mkPwNote').append(document.createElement('br'));$('mkPwNote').append(t);});}
 $('mkStart').addEventListener('change',mkDates);$('mkEnd').addEventListener('change',mkDates);
 ['mkPw','mkPw2'].forEach(id=>$(id).addEventListener('input',()=>{$(id).value=$(id).value.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);}));
@@ -1529,6 +1539,8 @@ function mkRead(){const name=$('mkName').value.trim()||$('mkName').placeholder,t
   let err='';if(!start||!end||end<start)err=RT('운영 기간을 확인해 주세요','Please check the dates');
   else if(!/^[a-z0-9]{4}$/.test(pw))err=RT('관리자 비밀번호를 영문·숫자 4자리로 정해 주세요','Set a 4-character admin password (letters or numbers)');
   else if(pw!==pw2)err=RT('비밀번호 확인이 서로 달라요','The passwords don\'t match');
+  else if(!$('mkOk1').checked||!$('mkOk2').checked){err=RT('노란 칸 두 가지를 읽고 체크해 주세요','Please read and check both yellow boxes');
+    for(const[i,id]of[['mkOk1','mkAg1'],['mkOk2','mkAg2']])if(!$(i).checked){const e=$(id);e.classList.remove('need');void e.offsetWidth;e.classList.add('need');}}
   $('mkErr').textContent=err;return err?null:{name:name.slice(0,20),theme:theme.slice(0,40),start,end,pw,pw2,lang:KO_VIEW()?'ko':'en',tz:MY_TZ};}
 $('mkCancel').onclick=()=>show('mkView',false);
 $('mkPreview').onclick=()=>{const c=mkRead();if(!c)return;Object.assign(mkPreset,c);show('mkView',false);enterPreview(c);};
