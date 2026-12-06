@@ -17,3 +17,8 @@ database_id = "b21500e1-ccbd-49a2-848d-0710e66a7337"
 
 [observability]
 enabled = true
+
+# 후원 링크 (사이트에 공개로 보이는 주소라 비밀값이 아님)
+[vars]
+DONATE_KAKAO_URL = "https://qr.kakaopay.com/FK6ysbeIf"
+DONATE_KOFI_URL = "https://ko-fi.com/studiowhynot"

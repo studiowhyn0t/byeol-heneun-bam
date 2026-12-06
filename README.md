@@ -24,7 +24,7 @@ Cloudflare Workers(무료, 정적 파일 + 서버 기능)와 Cloudflare D1(무�
 4. **Settings → Variables and Secrets**에 아래를 **Secret**으로 넣으세요
    - `ADMIN_PASSWORD`: 관리자 비밀번호 숫자 4자리
    - `DEEPL_API_KEY`: 번역 키 (선택)
-   - `DONATE_KAKAO_URL`, `DONATE_KOFI_URL`: 후원 링크 (선택)
+   - 후원 링크(`DONATE_KAKAO_URL`, `DONATE_KOFI_URL`)는 wrangler.toml [vars]에 들어 있어요
    - `PIN_SALT`는 넣지 마세요. 예전 사이트도 기본값을 썼기 때문에, 바꾸면 기존 별의 지우기 비밀번호가 맞지 않게 돼요.
 5. **Settings → Domains & Routes → Add → Custom domain**에서 `starry-bam.com`을 연결하세요.
 
