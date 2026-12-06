@@ -1,4 +1,4 @@
-import { kstDay, clientIp, allow, json, fail, body, salt, sha, maybeCleanup } from '../../lib/core.js';
+import { kstDay, clientIp, json, fail, body, salt, sha, maybeCleanup } from '../../lib/core.js';
 
 // 방문 기록: 접속지 정보는 날짜별 소금을 친 해시로만 세고(원래 주소는 저장 안 함), 언어·유입 경로는 개수만 셉니다.
 const LANGS = /^[a-z]{2,3}$/;
@@ -9,7 +9,6 @@ export async function onRequestPost(ctx) {
   const { request, env } = ctx;
   try {
     const ip = clientIp(request);
-    if (!(await allow(env, 'hit:' + ip, 20, 600))) return json({ ok: true });
     const day = kstDay();
     const b = await body(request);
     const lang = LANGS.test(String(b.lang || '')) ? String(b.lang) : 'etc';

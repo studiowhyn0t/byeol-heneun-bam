@@ -4,6 +4,7 @@ import { kstDay, publicStar, json, fail, getConfig, rowStar } from '../../lib/co
 // 저장소 읽기를 줄이려고 ① 날짜마다 최근 별만 읽고 ② 결과를 30초 기억해 두고 ③ 데이터센터 캐시가 1분 동안 대신 응답해요.
 const KEEP = [600, 400, 400, 400];   // 날짜별로 보내는 최근 별 수 (오늘, 어제, 그저께, 그끄저께)
 let memo = null;                      // { at, body }
+let featuredCount = 0;                // 지난 날이라 바뀌지 않음: 한 번 세면 기억
 // 유리병에 따로 보여줄 '역대 가장 많은 별이 뜬 밤'
 const FEATURED = { day: '2026-11-25', keep: 150 };
 
@@ -14,14 +15,14 @@ async function build(env) {
   const days = [0, 1, 2, 3].map(o => kstDay(-o));
   const stmts = days.map((d, i) => recent(env, d, KEEP[i]));
   const useF = FEATURED.day && !days.includes(FEATURED.day);
-  if (useF) stmts.push(recent(env, FEATURED.day, FEATURED.keep), env.DB.prepare('SELECT COUNT(*) AS n FROM stars WHERE day=?1').bind(FEATURED.day));
+  if (useF) stmts.push(recent(env, FEATURED.day, FEATURED.keep), featuredCount ? env.DB.prepare('SELECT ?1 AS n').bind(featuredCount) : env.DB.prepare('SELECT COUNT(*) AS n FROM stars WHERE day=?1').bind(FEATURED.day));
   stmts.push(env.DB.prepare('SELECT COUNT(*) AS n FROM stars WHERE day=?1').bind(days[0]));
   const res = await env.DB.batch(stmts);
   const stars = [];
   let featured = null;
   if (useF) {
     for (const r of res[4].results) { const s = rowStar(r); if (s) stars.push(publicStar({ ...s, day: FEATURED.day })); }
-    const cnt = Number(res[5].results[0]?.n) || 0;
+    const cnt = Number(res[5].results[0]?.n) || 0; featuredCount = cnt;
     if (cnt) featured = { day: FEATURED.day, count: cnt };
   }
   days.forEach((d, i) => { for (const r of res[i].results) { const s = rowStar(r); if (s) stars.push(publicStar({ ...s, day: d })); } });
