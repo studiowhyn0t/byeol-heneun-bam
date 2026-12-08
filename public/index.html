@@ -57,13 +57,13 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 #rShare{position:fixed;left:0;top:0;z-index:4;transform:translate(-50%,-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent}
 #rShare svg{width:19px;height:19px;fill:none;stroke:rgba(50,50,56,.62);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #giftHint{position:fixed;left:50%;transform:translateX(-50%);z-index:3;font-size:20px;color:rgba(255,255,255,.6);white-space:nowrap;animation:dfade 1.2s ease both}
-#giftTheme{position:fixed;left:0;right:0;z-index:3;text-align:center;font-size:clamp(28px,5.2vw,40px);pointer-events:none;padding:0 14px;animation:dfade 1.2s ease both}
+#giftTheme{position:fixed;left:0;right:0;z-index:3;text-align:center;font-size:clamp(28px,5.2vw,40px);pointer-events:none;padding:0 14px;margin:0 auto;max-width:min(calc(100vw - 28px),640px);box-sizing:border-box;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;transform:translateY(-100%);animation:dfade 1.2s ease both}
 #giftCta{position:fixed;left:50%;transform:translate(-50%,-50%);z-index:5;font-size:22px;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:10px 16px;animation:dfade 1.2s ease both}
 #sndBtn{font-size:22px;color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 #backBtn{font-size:22px;text-decoration:underline;text-underline-offset:4px}
 #delTag{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:5;font-size:19px;color:#ff9c9c;text-decoration:underline;text-underline-offset:4px}
 #theme .midnote{display:block;font-size:.42em;opacity:.75;margin-top:.45em;line-height:1.4}
-#theme{position:fixed;left:0;right:0;z-index:3;text-align:center;font-size:clamp(28px,5.2vw,40px);pointer-events:none;padding:0 14px}
+#theme{position:fixed;left:0;right:0;z-index:3;text-align:center;font-size:clamp(28px,5.2vw,40px);pointer-events:none;padding:0 14px;margin:0 auto;max-width:min(calc(100vw - 28px),640px);box-sizing:border-box;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;transform:translateY(-100%)}
 #stripInput{position:fixed;left:0;top:0;z-index:3;border:0;outline:none;background:transparent;padding:0;margin:0;
   font-family:"GyuRi","Nanum Pen Script",cursive;color:rgba(60,60,64,.88);caret-color:#333;transform-origin:0 50%;white-space:nowrap;line-height:1;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #stripInput::placeholder{color:rgba(60,60,64,.42)}
@@ -858,11 +858,11 @@ function drawGift(dt,now){
       const[wx,wy]=s2w(fv.cx,fv.cy);Mw=mul(T(wx,wy,0),mul(Sc(S),mul(T(-wx,-wy,0),Mw)));if(u>=1)return;}}
   drawMesh(G,poseMesh(G,gift.P),Mw,hex2(gift.st.color),1,1,textCut(G,gift.P));
   const fv=foldView(),fs=foldSize();$('giftHint').style.top=(fv.cy+fs*0.42)+'px';
-  if(!gift.leaving)uiRectNext=gift.done?{L:0,R:VW,T:Math.min(fv.cy-fs*0.6,parseFloat($('giftTheme').style.top)||fv.cy)-14,B:(parseFloat($('giftCta').style.top)||fv.cy+fs*0.6)+30}:{L:fv.cx-fs*0.62,R:fv.cx+fs*0.62,T:fv.cy-fs*0.62,B:fv.cy+fs*0.62};
+  if(!gift.leaving)uiRectNext=gift.done?{L:0,R:VW,T:Math.min(fv.cy-fs*0.6,(parseFloat($('giftTheme').style.top)||fv.cy)-($('giftTheme').offsetHeight||0))-14,B:(parseFloat($('giftCta').style.top)||fv.cy+fs*0.6)+30}:{L:fv.cx-fs*0.62,R:fv.cx+fs*0.62,T:fv.cy-fs*0.62,B:fv.cy+fs*0.62};
   if(gift.P<=KS+0.001&&!gift.done&&!gift.leaving){gift.done=true;show('giftHint',false);
     if(gift.theme){const t=$('giftTheme');t.textContent=giftThemeText();show('giftTheme',true);}showGiftCta();}
   if(gift.done&&!gift.leaving){const s=stripScreen(G,Mw,G.tailU0,1);const px=stripH();
-    $('giftTheme').style.top=Math.max(60,s.a[1]-Math.max(78,px*2.6))+'px';$('giftCta').style.top=Math.min(VH-90,s.a[1]+Math.max(60,px*2.2))+'px';}}
+    {const gt=$('giftTheme'),gh=gt.offsetHeight||px*1.3;gt.style.top=Math.max(60+gh,s.a[1]-Math.max(44,px*1.45))+'px';}$('giftCta').style.top=Math.min(VH-90,s.a[1]+Math.max(60,px*2.2))+'px';}}
 
 const npc={key:'npc',kind:'npc',color:NPC_COLOR,x:0.5,y:0.5,rot:0.1,tx:0,ty:0};
 const layoutKey=()=>VW/VH>=1?'wide':'narrow';let arrange=null;
@@ -1353,13 +1353,13 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;fra
       if(G.bbKS.w*tgt.spx>VW-28){tctx.font=`${px*TXT.font}px ${FONT}`;const sel=inp.selectionStart==null?inp.value.length:inp.selectionStart;
         const caret=s.a[0]+tctx.measureText(inp.value.slice(0,sel)).width+(tgt.cx-work.view.cx);let pn=work.pan||0;
         if(caret>VW*0.86)pn-=caret-VW*0.86;else if(caret<VW*0.14)pn+=VW*0.14-caret;work.pan=clamp(pn,panMin(G,tgt.spx),0);}else work.pan=0;
-      const pinTop=Math.min(VH-150,s.a[1]+Math.max(48,px*1.7)),thTop=Math.max(60,s.a[1]-Math.max(78,px*2.6));
+      const pinTop=Math.min(VH-150,s.a[1]+Math.max(48,px*1.7)),thEl=$('theme'),thH=thEl.offsetHeight||px*1.3,thBot=Math.max(60+thH,s.a[1]-Math.max(44,px*1.45)),thTop=thBot-thH;
       // 접기 버튼: 띠지 끝 오른쪽에 자리가 있으면 거기, 없으면 비밀번호 줄 오른쪽(그래도 좁으면 그 아래 가운데)
       {const fl=$('foldLbl'),fw=fl.offsetWidth||48;if(s.b[0]+12+fw<=VW-12){fl.style.left=(s.b[0]+12)+'px';fl.style.top=s.b[1]+'px';}
         else{const pr=$('pinRow'),pw=pr.offsetWidth||220;const x=VW/2+pw/2+18;
           if(x+fw<=VW-12){fl.style.left=x+'px';fl.style.top=pinTop+'px';}else{fl.style.left=(VW/2-fw/2)+'px';fl.style.top=(pinTop+46)+'px';}}}
-      $('pinRow').style.top=pinTop+'px';$('theme').style.top=thTop+'px';
-      const k=mProj(Mw,0,0,0);const thW=Math.min(VW,($('theme').firstChild?measureUI($('theme').textContent):300));
+      $('pinRow').style.top=pinTop+'px';thEl.style.top=thBot+'px';
+      const k=mProj(Mw,0,0,0);const thW=Math.min(VW,640,($('theme').firstChild?measureUI($('theme').textContent):300));
       uiRectNext={L:Math.min(k[0]-px*1.8,VW/2-thW/2,VW/2-140),R:Math.max(s.b[0]+80,VW/2+thW/2,VW/2+140),T:thTop-12,B:pinTop+76};}
     if(mode==='fold'||mode==='made'||mode==='unfold'){const fv=foldView();const fs=foldSize();const yb=fv.cy+fs*0.42;$('hint').style.top=yb+'px';$('madeBtns').style.top=yb+'px';
       if(!uiRectNext)uiRectNext={L:fv.cx-Math.max(fs*0.6,150),R:fv.cx+Math.max(fs*0.6,150),T:fv.cy-fs*0.6,B:yb+40};}
